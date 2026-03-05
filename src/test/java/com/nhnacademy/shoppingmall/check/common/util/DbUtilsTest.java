@@ -12,7 +12,6 @@ import java.sql.SQLException;
 @Slf4j
 @TestMethodOrder(value = MethodOrderer.OrderAnnotation.class)
 class DbUtilsTest {
-
     @Test
     @Order(1)
     @DisplayName("instance of dbcp2")
