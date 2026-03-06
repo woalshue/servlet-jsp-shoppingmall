@@ -1,114 +1,73 @@
 package com.nhnacademy.shoppingmall.user.domain;
 
+import lombok.*;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Getter
+@ToString
+@EqualsAndHashCode
 public class User {
     public enum Auth{
         ROLE_ADMIN,ROLE_USER
     }
 
-    private String userId;
+    private final String userId;
     private String userName;
     private String userPassword;
     private String userBirth;
     private Auth userAuth;
     private int userPoint;
-    private LocalDateTime createdAt;
+    private final LocalDateTime createdAt;
+
+    @Setter
     private LocalDateTime latestLoginAt;
 
+    @SuppressWarnings("java:S107")
     public User (String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt ){
-        this.userId = userId;
-        this.userName = userName;
-        this.userPassword = userPassword;
-        this.userBirth = userBirth;
-        this.userAuth = userAuth;
+        this.userId = Objects.requireNonNull(userId, "userId cannot be null");
+        this.userName = Objects.requireNonNull(userName, "userName cannot be null");
+        this.userPassword = Objects.requireNonNull(userPassword, "userPassword cannot be null");
+        this.userBirth = Objects.requireNonNull(userBirth, "userBirth cannot be null");
+        this.userAuth = Objects.requireNonNull(userAuth, "userAuth cannot be null");
         this.userPoint = userPoint;
-        this.createdAt = createdAt;
-        this.latestLoginAt=latestLoginAt;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public String getUserName() {
-        return userName;
-    }
-
-    public String getUserPassword() {
-        return userPassword;
-    }
-
-    public String getUserBirth() {
-        return userBirth;
-    }
-
-    public Auth getUserAuth() {
-        return userAuth;
-    }
-
-    public int getUserPoint() {
-        return userPoint;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public LocalDateTime getLatestLoginAt() {
-        return latestLoginAt;
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
+        this.latestLoginAt =latestLoginAt;
     }
 
     public void setUserName(String userName) {
+        if (Objects.isNull(userName) || userName.isBlank()) {
+            throw new IllegalArgumentException("userName cannot be null or blank");
+        }
         this.userName = userName;
     }
 
     public void setUserPassword(String userPassword) {
+        if (Objects.isNull(userPassword) || userPassword.isBlank()) {
+            throw new IllegalArgumentException("userPassword cannot be null or blank");
+        }
         this.userPassword = userPassword;
     }
 
     public void setUserBirth(String userBirth) {
+        if (Objects.isNull(userBirth) || userBirth.isBlank()) {
+            throw new IllegalArgumentException("userBirth cannot be null or blank");
+        }
         this.userBirth = userBirth;
     }
 
     public void setUserAuth(Auth userAuth) {
+        if (Objects.isNull(userAuth)) {
+            throw new IllegalArgumentException("userAuth cannot be null");
+        }
         this.userAuth = userAuth;
     }
 
     public void setUserPoint(int userPoint) {
+        if (userPoint < 0) {
+            throw new IllegalArgumentException("userPoint cannot be negative");
+        }
         this.userPoint = userPoint;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return userPoint == user.userPoint &&
-                Objects.equals(userId, user.userId) &&
-                Objects.equals(userName, user.userName) &&
-                Objects.equals(userPassword, user.userPassword) &&
-                Objects.equals(userBirth, user.userBirth) &&
-                userAuth == user.userAuth;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(userId, userName, userPassword, userBirth, userAuth, userPoint);
-    }
-
-    @Override
-    public String toString() {
-        return "User{" +
-                "userId='" + userId + '\'' +
-                ", userName='" + userName + '\'' +
-                ", userPassword='" + userPassword + '\'' +
-                ", userBirth='" + userBirth + '\'' +
-                ", userAuth=" + userAuth +
-                ", userPoint=" + userPoint +
-                ", createdAt=" + createdAt +
-                ", latestLoginAt=" + latestLoginAt +
-                '}';
     }
 }

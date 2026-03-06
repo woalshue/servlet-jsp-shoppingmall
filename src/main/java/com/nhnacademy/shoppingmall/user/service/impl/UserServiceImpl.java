@@ -1,42 +1,83 @@
 package com.nhnacademy.shoppingmall.user.service.impl;
 
+import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
+import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+//todo#4-1 회원조회
+// todo#4-2 회원등록
+//todo#4-3 회원수정
+//todo#4-4 회원삭제
+//todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
+ */
+
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepository;
 
     public UserServiceImpl(UserRepository userRepository) {
-        this.userRepository = userRepository;
+        this.userRepository = Objects.requireNonNull(userRepository, "userRepository cannot be null");
     }
 
     @Override
     public User getUser(String userId){
-        //todo#4-1 회원조회
-        return null;
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new IllegalArgumentException("userId cannot be null or blank");
+        }
+        return userRepository.findById(userId)
+                .orElse(null);
     }
 
     @Override
     public void saveUser(User user) {
-        //todo#4-2 회원등록
-
+        if (Objects.isNull(user)) {
+            throw new IllegalArgumentException("user cannot be null");
+        }
+        if (userRepository.countByUserId(user.getUserId()) > 0) {
+            throw new UserAlreadyExistsException("user is already member");
+        }
+        userRepository.save(user);
     }
 
     @Override
     public void updateUser(User user) {
-        //todo#4-3 회원수정
+        if (Objects.isNull(user)) {
+            throw new IllegalArgumentException("user cannot be null");
+        }
+        if (userRepository.countByUserId(user.getUserId()) <= 0) {
+            throw new UserNotFoundException("user doesn't exist");
+        }
+        userRepository.update(user);
     }
 
     @Override
     public void deleteUser(String userId) {
-        //todo#4-4 회원삭제
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new IllegalArgumentException("userId cannot be null or blank");
+        }
+        if (userRepository.countByUserId(userId) <= 0) {
+            throw new UserNotFoundException("user doesn't exist");
+        }
+        userRepository.deleteByUserId(userId);
     }
 
     @Override
     public User doLogin(String userId, String userPassword) {
-        //todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
-        return null;
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new IllegalArgumentException("userId cannot be null or blank");
+        }
+        if (Objects.isNull(userPassword) || userPassword.isBlank()) {
+            throw new IllegalArgumentException("userPassword cannot be null or blank");
+        }
+        User user = userRepository.findByUserIdAndUserPassword(userId, userPassword)
+                .orElseThrow(() -> new UserNotFoundException("user doesn't exist"));
+        userRepository.updateLatestLoginAtByUserId(userId, LocalDateTime.now());
+        return user;
     }
-
 }
