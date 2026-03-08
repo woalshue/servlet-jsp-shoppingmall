@@ -69,12 +69,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User doLogin(String userId, String userPassword) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new IllegalArgumentException("userId cannot be null or blank");
-        }
-        if (Objects.isNull(userPassword) || userPassword.isBlank()) {
-            throw new IllegalArgumentException("userPassword cannot be null or blank");
-        }
         User user = userRepository.findByUserIdAndUserPassword(userId, userPassword)
                 .orElseThrow(() -> new UserNotFoundException("user doesn't exist"));
         userRepository.updateLatestLoginAtByUserId(userId, LocalDateTime.now());

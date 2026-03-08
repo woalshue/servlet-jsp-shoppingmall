@@ -2,13 +2,15 @@ package com.nhnacademy.shoppingmall.user.domain;
 
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Getter
 @ToString
 @EqualsAndHashCode
-public class User {
+public class User  {
+
     public enum Auth{
         ROLE_ADMIN,ROLE_USER
     }

@@ -20,9 +20,9 @@ import java.sql.SQLException;
 @Slf4j
 public class DbConnectionThreadLocal {
     private static final ThreadLocal<Connection> connectionThreadLocal = new ThreadLocal<>();
-    private static final ThreadLocal<Boolean> sqlErrorThreadLocal = ThreadLocal.withInitial(()->false);
+    private static final ThreadLocal<Boolean> sqlErrorThreadLocal = ThreadLocal.withInitial(() -> false);
 
-    public static void initialize(){
+    public static void initialize() {
         Connection connection; // null
         try {
             connection = DbUtils.getDataSource().getConnection();

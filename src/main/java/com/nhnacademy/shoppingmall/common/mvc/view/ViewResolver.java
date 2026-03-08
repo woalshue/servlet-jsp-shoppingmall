@@ -41,6 +41,9 @@ public class ViewResolver {
         if (Objects.isNull(viewName) || viewName.isBlank()) {
             throw new IllegalArgumentException("viewName cannot be null or blank");
         }
+        if (viewName.startsWith("/")) {
+            viewName = viewName.substring(1);
+        }
         return String.format("%s%s%s", prefix, viewName, postfix);
     }
 
@@ -48,7 +51,7 @@ public class ViewResolver {
         if (Objects.isNull(viewName) || viewName.isBlank()) {
             throw new IllegalArgumentException("viewName cannot be null or blank");
         }
-        return viewName.contains(REDIRECT_PREFIX);
+        return viewName.toLowerCase().startsWith(REDIRECT_PREFIX.toLowerCase());
     }
 
     public String getRedirectUrl(String viewName){

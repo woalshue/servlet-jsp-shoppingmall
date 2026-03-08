@@ -25,6 +25,9 @@ public class UserRepositoryImpl implements UserRepository {
 
     private static final String SGL_LOG_FORMAT = "sql: {}, error: {}";
 
+    private int a = 3;
+    private int b = 4;
+
     @Override
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
         Connection connection = DbConnectionThreadLocal.getConnection();
@@ -156,6 +159,22 @@ public class UserRepositoryImpl implements UserRepository {
         return 0;
     }
 
+    @Override
+    public int updateUserPoint(String userId, int point) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update users set user_point = user_point + ? where user_id = ?;";
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, point);
+            ps.setString(2, userId);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Failed to update user point", e);
+        }
+    }
+
+
     private User mapToUser(ResultSet rs) throws SQLException {
         return new User(
                 rs.getString("user_id"),
@@ -169,3 +188,4 @@ public class UserRepositoryImpl implements UserRepository {
         );
     }
 }
+
