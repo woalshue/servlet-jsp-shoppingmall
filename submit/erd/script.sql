@@ -264,3 +264,22 @@ SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 
 show tables;
+
+ALTER TABLE `nhn_academy_46`.`users`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '가입 일자',
+    MODIFY `latest_login_at` DATETIME(6) NULL DEFAULT NULL;
+
+ALTER TABLE `nhn_academy_46`.`orders`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '주문일자';
+
+ALTER TABLE `nhn_academy_46`.`products`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '등록일자';
+
+ALTER TABLE `nhn_academy_46`.`point_histories`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '일자';
+
+ALTER TABLE `nhn_academy_46`.`carts`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '생성일자';
+
+ALTER TABLE `nhn_academy_46`.`cart_items`
+    MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '담은일자';

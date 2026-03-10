@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
         //todo#6-1  prefix+viewNAme+postfix 반환 합니다.
-        //todo#6-2 REDIRECT_PREFIX가 포함되어 있는지 체크 합니다.
+        //todo#6-2 REDIRECT_PREFIX가 포함되어 있는지 切크 合니다.
         //todo#6-3 REDIRECT_PREFIX를 제외한 url을 반환 합니다.
         /*todo#6-4 viewName에
            /admin/경로가 포함되었다면 DEFAULT_ADMIN_LAYOUT 반환 합니다.

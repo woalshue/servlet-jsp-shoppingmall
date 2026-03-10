@@ -3,10 +3,8 @@ package com.nhnacademy.shoppingmall.common.initialize;
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
 import com.nhnacademy.shoppingmall.thread.worker.WorkerThread;
-
 import jakarta.servlet.ServletContainerInitializer;
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
 
 import java.util.Set;
 

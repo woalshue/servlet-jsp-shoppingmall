@@ -20,6 +20,7 @@ import java.util.Properties;
  */
 
 public class DbUtils {
+    @SuppressWarnings("java:S1118")
     public DbUtils() {
         throw new IllegalStateException("Utility class");
     }

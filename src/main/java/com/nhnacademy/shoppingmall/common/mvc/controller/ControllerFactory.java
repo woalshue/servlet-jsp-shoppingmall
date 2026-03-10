@@ -2,15 +2,10 @@ package com.nhnacademy.shoppingmall.common.mvc.controller;
 
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.exception.ControllerNotFoundException;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.exception.ControllerNotFoundException;
-import com.nhnacademy.shoppingmall.user.repository.UserRepository;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
-import org.eclipse.tags.shaded.org.apache.regexp.recompile;
-import java.lang.reflect.InvocationTargetException;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;

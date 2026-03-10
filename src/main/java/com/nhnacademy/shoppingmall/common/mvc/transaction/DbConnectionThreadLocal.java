@@ -1,6 +1,5 @@
 package com.nhnacademy.shoppingmall.common.mvc.transaction;
 
-import com.nhnacademy.shoppingmall.common.util.DbUtils;
 import com.nhnacademy.shoppingmall.common.mvc.exception.NonConnectionException;
 import com.nhnacademy.shoppingmall.common.util.DbUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -8,7 +7,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
-import java.sql.SQLException;
 
 /**
         //todo#2-1 - connection pool에서 connectionThreadLocal에 connection을 할당합니다.
