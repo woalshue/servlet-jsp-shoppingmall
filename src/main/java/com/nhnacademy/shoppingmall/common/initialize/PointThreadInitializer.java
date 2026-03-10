@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.common.initialize;
 
+import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
 import com.nhnacademy.shoppingmall.thread.worker.WorkerThread;
 
@@ -16,9 +17,9 @@ import java.util.Set;
 public class PointThreadInitializer implements ServletContainerInitializer {
 
     @Override
-    public void onStartup(Set<Class<?>> c, ServletContext ctx) throws ServletException {
+    public void onStartup(Set<Class<?>> c, ServletContext ctx) {
         RequestChannel requestChannel = new RequestChannel(10);
-        ctx.setAttribute("requestChannel", requestChannel);
+        ctx.setAttribute(ApplicationConst.REQUEST_CHANNEL, requestChannel);
 
         WorkerThread workerThread = new WorkerThread(requestChannel);
         workerThread.start();

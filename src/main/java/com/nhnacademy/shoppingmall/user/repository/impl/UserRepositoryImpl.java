@@ -23,10 +23,7 @@ import java.util.Optional;
 @Slf4j
 public class UserRepositoryImpl implements UserRepository {
 
-    private static final String SGL_LOG_FORMAT = "sql: {}, error: {}";
-
-    private int a = 3;
-    private int b = 4;
+    private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     @Override
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
@@ -45,7 +42,7 @@ public class UserRepositoryImpl implements UserRepository {
             }
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to find user by id and password", e);
         }
         return Optional.empty();
@@ -65,7 +62,7 @@ public class UserRepositoryImpl implements UserRepository {
             }
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to find user by id", e);
         }
         return Optional.empty();
@@ -87,7 +84,7 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to save user: %s".formatted(e.getClass().getName()), e);
         }
     }
@@ -101,7 +98,7 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to delete user with id", e);
         }
     }
@@ -120,7 +117,7 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update user", e);
         }
     }
@@ -135,7 +132,7 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update Latest Login", e);
         }
     }
@@ -153,7 +150,7 @@ public class UserRepositoryImpl implements UserRepository {
             }
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to count user with id", e);
         }
         return 0;
@@ -169,7 +166,7 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error(SGL_LOG_FORMAT, sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update user point", e);
         }
     }

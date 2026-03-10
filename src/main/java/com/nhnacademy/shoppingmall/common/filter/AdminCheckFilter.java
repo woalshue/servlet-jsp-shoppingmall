@@ -1,6 +1,8 @@
 package com.nhnacademy.shoppingmall.common.filter;
 
+import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.domain.UserSession;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,18 +27,17 @@ public class AdminCheckFilter extends HttpFilter {
 
         HttpSession session = req.getSession(false);
 
-        if (Objects.isNull(session) || Objects.isNull(session.getAttribute("user"))) {
+        if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
             res.sendRedirect(req.getContextPath() + "/login.do");
             return;
         }
 
-        User user = (User) session.getAttribute("user");
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        if (user.getUserAuth().equals(User.Auth.ROLE_USER)) {
+        if (userSession.getUserAuth().equals(User.Auth.ROLE_USER)) {
             res.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-
         chain.doFilter(req, res);
     }
 }

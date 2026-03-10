@@ -25,7 +25,6 @@ public class PointChannelRequest extends ChannelRequest {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new IllegalArgumentException("userId cannot be null or blank");
         }
-        // 차감은 어캄..줴줴
         if (point < 0) {
             throw new IllegalArgumentException("point cannot be negative");
         }

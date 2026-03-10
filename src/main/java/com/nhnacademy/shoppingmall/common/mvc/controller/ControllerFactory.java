@@ -38,9 +38,9 @@ public class ControllerFactory {
     public static final String CONTEXT_CONTROLLER_FACTORY_NAME = "CONTEXT_CONTROLLER_FACTORY";
     private final ConcurrentMap<String, Object> beanMap = new ConcurrentHashMap<>();
 
-    public void initialize(Set<Class<?>> c, ServletContext ctx){
+    public void initialize(Set<Class<?>> c, ServletContext ctx) {
 
-        if(Objects.isNull(c)){
+        if (Objects.isNull(c)) {
             log.info("Controller not found");
             return;
         }

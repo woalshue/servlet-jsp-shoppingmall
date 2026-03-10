@@ -41,12 +41,12 @@ public class FrontServlet extends HttpServlet {
             BaseController baseController = (BaseController) controllerFactory.getController(req); // beanMap에서 Controller 반환
             String viewName = baseController.execute(req,resp); // 비즈니스 로직 실행, viewName 반환
 
-            if(viewResolver.isRedirect(viewName)) {  // `redirect:`를 포함하면
+            if (viewResolver.isRedirect(viewName)) {  // `redirect:`를 포함하면
                 String redirectUrl = viewResolver.getRedirectUrl(viewName); // `redirect:`를 제외하고 url 반환
                 log.debug("redirectUrl:{}",redirectUrl);
                 resp.sendRedirect(redirectUrl);
 
-            }else {
+            } else {
                 String layout = viewResolver.getLayOut(viewName);
                 // `/admin/`을 포함하면 "/WEB-INF/views/layout/admin.jsp",
                 // `/admin/`을 포함하지 않으면 "/WEB-INF/views/layout/shop.jsp"

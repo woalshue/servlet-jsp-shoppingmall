@@ -2,7 +2,6 @@ package com.nhnacademy.shoppingmall.user.domain;
 
 import lombok.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Objects;
 

@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.controller.auth;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 
+import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -14,7 +15,7 @@ import java.util.Objects;
  *
  */
 
-@RequestMapping(method = RequestMapping.Method.GET,value = "/login.do")
+@RequestMapping(method = RequestMapping.Method.GET, value = "/login.do")
 public class LoginController implements BaseController {
 
     @Override
@@ -22,7 +23,7 @@ public class LoginController implements BaseController {
 
         HttpSession session = req.getSession(false);
 
-        if (Objects.nonNull(session) && Objects.nonNull(session.getAttribute("user"))) {
+        if (Objects.nonNull(session) && Objects.nonNull(session.getAttribute(SessionConst.LOGIN_USER))) {
             return "redirect:/index.do";
         }
         return "shop/login/login_form";

@@ -46,7 +46,7 @@ public class DbConnectionThreadLocal {
         return sqlErrorThreadLocal.get();
     }
 
-    public static void reset(){
+    public static void reset() {
 
         try(Connection connection = connectionThreadLocal.get()) {
 
@@ -55,6 +55,7 @@ public class DbConnectionThreadLocal {
             } else {
                 connection.commit();
             }
+            connectionThreadLocal.get().close();
         } catch (SQLException e) {
             throw new NonConnectionException("Error is occurred by sql, %s, %s".formatted(e.getMessage(), e));
         } finally {

@@ -27,6 +27,5 @@ public class WelcomePageFilter extends HttpFilter {
             return;
         }
         chain.doFilter(req, res);
-
     }
 }

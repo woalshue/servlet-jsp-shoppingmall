@@ -19,7 +19,7 @@ import java.util.Properties;
  */
 
 public class DbUtils {
-    public DbUtils(){
+    public DbUtils() {
         throw new IllegalStateException("Utility class");
     }
 

@@ -41,5 +41,4 @@ public class RequestChannel {
         queue.add(request);
         notifyAll();
     }
-
 }

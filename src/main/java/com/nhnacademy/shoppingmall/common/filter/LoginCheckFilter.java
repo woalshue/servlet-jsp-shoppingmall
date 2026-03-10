@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.common.filter;
 
+import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,11 +28,10 @@ public class LoginCheckFilter extends HttpFilter {
 
         HttpSession session = req.getSession(false); // 기존 세션을 가져오되 없으면 새로 만들지 않음
 
-        if (Objects.isNull(session) || Objects.isNull(session.getAttribute("user"))) {
+        if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
             res.sendRedirect(req.getContextPath() + "/login.do");
             return;
         }
-
         chain.doFilter(req, res);
     }
 }

@@ -30,8 +30,7 @@ public class UserServiceImpl implements UserService {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new IllegalArgumentException("userId cannot be null or blank");
         }
-        return userRepository.findById(userId)
-                .orElse(null);
+        return userRepository.findById(userId).orElse(null);
     }
 
     @Override

@@ -23,9 +23,10 @@ public class ViewResolver {
     private final String prefix;
     private final String postfix;
 
-    public ViewResolver(){
+    public ViewResolver() {
         this(DEFAULT_PREFIX,DEFAULT_POSTFIX);
     }
+
     public ViewResolver(String prefix, String postfix) {
         if (Objects.isNull(prefix) || prefix.isBlank()) {
             throw new IllegalArgumentException("prefix cannot be null or blank");
@@ -51,7 +52,7 @@ public class ViewResolver {
         if (Objects.isNull(viewName) || viewName.isBlank()) {
             throw new IllegalArgumentException("viewName cannot be null or blank");
         }
-        return viewName.toLowerCase().startsWith(REDIRECT_PREFIX.toLowerCase());
+        return viewName.toLowerCase().startsWith(REDIRECT_PREFIX);
     }
 
     public String getRedirectUrl(String viewName){
