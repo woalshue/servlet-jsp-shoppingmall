@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 public class User {
-    public enum Auth{
-        ROLE_ADMIN,ROLE_USER
+    public enum Auth {
+        ROLE_ADMIN, ROLE_USER
     }
 
     private String userId;
@@ -17,7 +17,7 @@ public class User {
     private LocalDateTime createdAt;
     private LocalDateTime latestLoginAt;
 
-    public User (String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt ){
+    public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt) {
         this.userId = userId;
         this.userName = userName;
         this.userPassword = userPassword;
@@ -25,7 +25,7 @@ public class User {
         this.userAuth = userAuth;
         this.userPoint = userPoint;
         this.createdAt = createdAt;
-        this.latestLoginAt=latestLoginAt;
+        this.latestLoginAt = latestLoginAt;
     }
 
     public String getUserId() {

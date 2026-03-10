@@ -4,7 +4,7 @@ package com.nhnacademy.shoppingmall.thread.worker;
 import com.nhnacademy.shoppingmall.thread.channel.RequestChannel;
 import com.nhnacademy.shoppingmall.thread.request.ChannelRequest;
 
-public class WorkerThread extends Thread{
+public class WorkerThread extends Thread {
     private final RequestChannel requestChannel;
 
     public WorkerThread(RequestChannel requestChannel) {
@@ -13,7 +13,7 @@ public class WorkerThread extends Thread{
 
     @Override
     public void run() {
-        while (true){
+        while (true) {
             try {
                 ChannelRequest channelRequest = requestChannel.getRequest();
                 channelRequest.execute();
