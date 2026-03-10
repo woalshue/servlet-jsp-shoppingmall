@@ -5,19 +5,22 @@ import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.annotation.WebInitParam;
 
 import java.io.IOException;
+import java.util.Objects;
 
-@WebFilter(
-        filterName = "characterEncodingFilter",
-        urlPatterns = "/*",
-        initParams = {@WebInitParam(name = "encoding", value = "UTF-8")}
-)
-public class CharacterEncodingFilter implements Filter {
+@WebFilter(urlPatterns = "/*",
+        initParams = {
+        @WebInitParam(name = "encoding", value = "UTF-8")
+})
+public class CharacterEncodingFilter  implements Filter {
+
     private String encoding;
 
-    // 서블릿 컨테이너가 필터를 생성할 때 딱 한 번 실행됨
     @Override
-    public void init(FilterConfig filterConfig) throws ServletException {
-        this.encoding = filterConfig.getInitParameter("encoding"); // 어노테이션에서 InitParam에서 읽어옴
+    public void init(FilterConfig config) throws ServletException {
+        encoding = config.getInitParameter("encoding");
+        if (Objects.isNull(encoding) || encoding.isBlank()) {
+            encoding = "UTF-8";
+        }
     }
 
     @Override

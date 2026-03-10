@@ -6,49 +6,52 @@ import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.service.impl.UserServiceImpl;
+import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
+import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 
+import java.util.Objects;
+
+/**
+//todo#14-5 포인트 적립구현, connection은 point적립이 완료되면 반납합니다.
+ *
+ */
+
 @Slf4j
 public class PointChannelRequest extends ChannelRequest {
+
     private final String userId;
-    private final int amount;
+    private final int point;
+    private final UserRepository userRepository;
 
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
-
-    public PointChannelRequest(String userId, int amount) {
+    public PointChannelRequest(String userId, int point, UserRepository userRepository) {
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new IllegalArgumentException("userId cannot be null or blank");
+        }
+        if (point < 0) {
+            throw new IllegalArgumentException("point cannot be negative");
+        }
+        if (Objects.isNull(userRepository)) {
+            throw new IllegalArgumentException("userRepository cannot be null");
+        }
         this.userId = userId;
-        this.amount = amount;
+        this.point = point;
+        this.userRepository = userRepository;
     }
 
     @Override
     public void execute() {
-        //todo#14-5 포인트 적립구현, connection은 point적립이 완료되면 반납합니다.
-        log.debug("pointChannel execute");
-
-        if(this.amount == 0) {
-            return; // amount가 0인 경우 처리 -> 불필요한 DB연결 시간 아낄 수 있음
-        }
-
         DbConnectionThreadLocal.initialize();
-
         try {
-            log.debug("포인트 적립: 유저 = {}, 금액 = {}", this.userId, this.amount);
-
-            User user = userService.getUser(userId);
-            if (Objects.nonNull(user)) {
-                int updatedPonit = user.getUserPoint() + this.amount;
-                user.setUserPoint(updatedPonit);
-                this.userService.updateUser(user);
-
-                log.debug("유저 {}에게 {} 포인트 적립 완료", userId, this.amount);
-            }
+            log.debug("pointChannel execute - userId: {}, point: {}", userId, point);
+            userRepository.updateUserPoint(userId, point);
         } catch (Exception e) {
-            log.error("포인트 적립 중 에러 발생: {}", e.getMessage());
-            DbConnectionThreadLocal.setSqlError(true); // 에러 발생 시 롤백 마킹
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("point update error: ", e);
         } finally {
-            log.debug("PointChannelRequest 종료 및 커넥션 반납");
             DbConnectionThreadLocal.reset();
         }
     }

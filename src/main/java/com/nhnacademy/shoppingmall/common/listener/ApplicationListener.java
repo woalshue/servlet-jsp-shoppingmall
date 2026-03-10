@@ -2,6 +2,9 @@ package com.nhnacademy.shoppingmall.common.listener;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
+import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.service.impl.UserServiceImpl;
@@ -13,32 +16,58 @@ import jakarta.servlet.ServletContextListener;
 
 import java.time.LocalDateTime;
 
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+/**
+        //todo#12 application 시작시 테스트 계정인 admin,user 등록합니다. 만약 존재하면 등록하지 않습니다.
+ *
+ */
+
 @Slf4j
 @WebListener
 public class ApplicationListener implements ServletContextListener {
+
     private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
+        sce.getServletContext().setAttribute(ApplicationConst.USER_SERVICE, userService);
         DbConnectionThreadLocal.initialize();
 
         try {
-            //todo#12 application 시작시 테스트 계정인 admin,user 등록합니다. 만약 존재하면 등록하지 않습니다.
-            if (this.userService.getUser("admin") == null) {
-                log.debug("admin 테스트 계정 등록");
-                User admin = new User("admin", "관리자", "12345", "20030219", User.Auth.ROLE_ADMIN, 1000000, LocalDateTime.now(), null);
-                this.userService.saveUser(admin);
+            if (Objects.isNull(userService.getUser("admin"))) {
+                userService.saveUser(new User(
+                        "admin",
+                        "관리자",
+                        "12345",
+                        "20010101",
+                        User.Auth.ROLE_ADMIN,
+                        1000000,
+                        LocalDateTime.now(),
+                        null
+                ));
+                log.debug("admin 계정 등록");
             }
 
-            if (this.userService.getUser("user") == null) {
-                log.debug("user 테스트 계정 등록");
-                User user = new User("user", "사용자", "12345", "20030219", User.Auth.ROLE_USER, 1000000, LocalDateTime.now(), null);
-                this.userService.saveUser(user);
+            if (Objects.isNull(userService.getUser("user"))) {
+                userService.saveUser(new User(
+                        "user",
+                        "사용자",
+                        "12345",
+                        "20010101",
+                        User.Auth.ROLE_USER,
+                        1000000,
+                        LocalDateTime.now(),
+                        null
+                ));
+                log.debug("user 계정 등록");
             }
         } catch (Exception e) {
-            log.error("초기 유저 등록 중 에러 발생 : {}", e.getMessage());
+            log.error("ApplicationListener error: ", e);
         } finally {
             DbConnectionThreadLocal.reset();
         }
+
     }
 }
