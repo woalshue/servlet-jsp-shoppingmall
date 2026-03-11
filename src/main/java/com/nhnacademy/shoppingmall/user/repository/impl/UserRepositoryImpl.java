@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
+import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
 import com.nhnacademy.shoppingmall.user.exception.UserTableException;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.user.domain.User;
@@ -28,7 +29,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and user_password = ?;";  // 비밀번호 해쉬(Bcrypt)
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and user_password = ? and is_deleted = 0;";  // 비밀번호 해쉬(Bcrypt)
 
         log.debug("sql:{}", sql);
 
@@ -51,7 +52,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findById(String userId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ?;";
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and is_deleted = 0;";
         log.debug("sql:{}", sql);
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
@@ -92,9 +93,11 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int deleteByUserId(String userId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "delete from users where user_id = ?;";
+        String sql = "update users set is_deleted = 1, user_id = 'deleted_' + ? + '_' + ?  where user_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
+            ps.setString(2, userId);
+            ps.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now()));
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
@@ -106,7 +109,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int update(User user) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? where user_id = ?;";
+        String sql = "update users set user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? where user_id = ? and is_deleted = 0;";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, user.getUserName());
             ps.setString(2, user.getUserPassword());
@@ -125,7 +128,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set latest_login_at = ? where user_id = ?;";
+        String sql = "update users set latest_login_at = ? where user_id = ? and is_deleted = 0;";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setTimestamp(1, Timestamp.valueOf(latestLoginAt));
             ps.setString(2, userId);
@@ -140,7 +143,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int countByUserId(String userId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select count(*) from users where user_id = ?;";
+        String sql = "select count(*) from users where user_id = ? and is_deleted = 0;";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -159,7 +162,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateUserPoint(String userId, int point) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set user_point = user_point + ? where user_id = ?;";
+        String sql = "update users set user_point = user_point + ? where user_id = ? and is_deleted = 0;";
         try(PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, point);
             ps.setString(2, userId);

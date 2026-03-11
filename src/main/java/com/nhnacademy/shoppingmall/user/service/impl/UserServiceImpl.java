@@ -1,5 +1,7 @@
 package com.nhnacademy.shoppingmall.user.service.impl;
 
+import com.nhnacademy.shoppingmall.common.mvc.annotation.Inject;
+import com.nhnacademy.shoppingmall.common.mvc.annotation.Service;
 import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -18,7 +20,7 @@ import java.util.Objects;
  */
 
 public class UserServiceImpl implements UserService {
-
+    @Inject
     private final UserRepository userRepository;
 
     public UserServiceImpl(UserRepository userRepository) {
@@ -65,6 +67,15 @@ public class UserServiceImpl implements UserService {
         }
         userRepository.deleteByUserId(userId);
     }
+
+    @Override
+    public void updatePoint(String userId, int point) {
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new IllegalStateException("userId cannot be null and blank");
+        }
+        userRepository.updateUserPoint(userId, point);
+    }
+
 
     @Override
     public User doLogin(String userId, String userPassword) {

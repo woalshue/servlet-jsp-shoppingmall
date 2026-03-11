@@ -20,5 +20,4 @@ public class Page<T> {
     public long getTotalCount() {
         return totalCount;
     }
-
 }

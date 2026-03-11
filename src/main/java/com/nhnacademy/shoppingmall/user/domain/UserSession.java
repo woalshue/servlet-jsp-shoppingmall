@@ -16,4 +16,5 @@ public class UserSession implements Serializable {
     private final String userId;
     private final String userName;
     private final User.Auth userAuth;
+    private final int userPoint;
 }

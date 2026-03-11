@@ -14,4 +14,6 @@ public interface UserService {
 
     User doLogin(String userId, String userPassword);
 
+    void updatePoint(String userId, int point);
+
 }

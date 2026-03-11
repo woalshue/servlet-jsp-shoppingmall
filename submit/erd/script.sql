@@ -283,3 +283,10 @@ ALTER TABLE `nhn_academy_46`.`carts`
 
 ALTER TABLE `nhn_academy_46`.`cart_items`
     MODIFY `created_at` DATETIME(6) NOT NULL COMMENT '담은일자';
+
+
+ALTER TABLE `nhn_academy_46`.`point_histories`
+    MODIFY `order_id` int default NULL COMMENT '주문번호';
+
+alter table 'nhn_academy_46'.'products' add column 'is_deleted' boolean not null default 0 comment '삭제여부 0: 정상, 1: 삭제';
+

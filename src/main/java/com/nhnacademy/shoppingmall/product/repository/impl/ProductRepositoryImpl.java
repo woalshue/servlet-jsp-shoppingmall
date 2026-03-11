@@ -1,0 +1,254 @@
+package com.nhnacademy.shoppingmall.product.repository.impl;
+
+import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.exception.productexception.ProductTableException;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import lombok.extern.slf4j.Slf4j;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+public class ProductRepositoryImpl implements ProductRepository {
+
+    @Override
+    public int save(Product product) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "insert into products (product_name, description, price, thumbnail, stock, created_at, vendor) values (?, ?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);) {
+            psmt.setString(1, product.productName());
+            psmt.setString(2, product.description());
+            psmt.setInt(3, product.price());
+            psmt.setString(4, product.thumbnail());
+            psmt.setInt(5, product.stock());
+            psmt.setTimestamp(6, Timestamp.valueOf(product.createdAt()));
+            psmt.setString(7, product.vendor());
+
+            psmt.executeUpdate();
+
+            try (ResultSet rs = psmt.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql : {}, error : {}", sql, e.getMessage());
+            throw new ProductTableException("Product Save Error", e);
+        }
+
+        return 0;
+    }
+
+    @Override
+    public Optional<Product> findById(int productId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from products where product_id = ? AND is_deleted = 0";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
+            psmt.setInt(1, productId);
+
+            try (ResultSet rs = psmt.executeQuery()) {
+                if (rs.next()) {
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getString("description"),
+                            rs.getInt("price"),
+                            rs.getString("thumbnail"),
+                            rs.getInt("stock"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getString("vendor")
+                    );
+
+                    return Optional.of(product);
+                }
+            }
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql : {}, error {}", sql, e.getMessage());
+            throw new ProductTableException("Product FindById Error", e);
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public long totalCount() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from products where is_deleted = 0";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
+            try (ResultSet rs = psmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql: {}, error: {}", sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by counting products", e);
+        }
+
+        return 0l;
+    }
+
+    @Override
+    public Page<Product> findByProductName(String name, int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        // 검색 결과의 전체 개수 조회 (페이징 계산용)
+        String countSql = "select count(*) from products where products.product_name like ? AND is_deleted = 0";
+
+        // 검색 결과 페이징 조회
+        String dataSql = "select * from products where products.product_name like ? AND products.is_deleted = 0 limit ? offset ?";
+
+        List<Product> products = new ArrayList<>();
+        long totalCount = 0;
+
+        try {
+            try (PreparedStatement psmt = connection.prepareStatement(countSql);) {
+                psmt.setString(1, "%" + name + "%"); // 부분 일치 검색
+
+                try (ResultSet rs = psmt.executeQuery()) {
+                    if (rs.next()) {
+                        totalCount = rs.getLong(1);
+                    }
+                }
+            }
+
+            try (PreparedStatement psmt = connection.prepareStatement(dataSql)) {
+                int offset = (page - 1) * pageSize;
+
+                psmt.setString(1, "%" + name + "%");
+                psmt.setInt(2, pageSize);
+                psmt.setInt(3, offset);
+
+                try (ResultSet rs = psmt.executeQuery()) {
+                    while (rs.next()) {
+                        Product product = new Product(
+                                rs.getInt("product_id"),
+                                rs.getString("product_name"),
+                                rs.getString("description"),
+                                rs.getInt("price"),
+                                rs.getString("thumbnail"), // index 페이지용 썸네일
+                                rs.getInt("stock"),
+                                rs.getTimestamp("created_at").toLocalDateTime(),
+                                rs.getString("vendor")
+                        );
+
+                        products.add(product);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("Error is occurred by findByProductName");
+            throw new ProductTableException("Error is occurred by findByProductName", e);
+        }
+
+        return new Page<>(products, totalCount);
+    }
+
+    @Override
+    public Page<Product> findAll(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from products where is_deleted = 0 order by created_at desc limit ?, ?";
+
+        List<Product> products = new ArrayList<>();
+        long totalCount = totalCount();
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
+            int offset = (page - 1) * pageSize;
+
+            psmt.setInt(1, offset);
+            psmt.setInt(2, pageSize);
+
+            try (ResultSet rs = psmt.executeQuery();) {
+                while (rs.next()) {
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getString("description"),
+                            rs.getInt("price"),
+                            rs.getString("thumbnail"),
+                            rs.getInt("stock"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getString("vendor")
+                    );
+
+                    products.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql: {}, error: {}", sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by listing products: ", e);
+        }
+
+        return new Page<>(products, totalCount);
+    }
+
+    @Override
+    public int update(Product product) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update products set product_name = ?, description = ?, price = ?, thumbnail = ?, stock = ?, vendor = ? where product_id = ?";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
+            psmt.setString(1, product.productName());
+            psmt.setString(2, product.description());
+            psmt.setInt(3, product.price());
+            psmt.setString(4, product.thumbnail());
+            psmt.setInt(5, product.stock());
+            psmt.setString(6, product.vendor());
+            psmt.setInt(7, product.productId());
+
+            return psmt.executeUpdate();
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql : {}, error : {}", sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by updating products: ", e);
+        }
+    }
+
+    @Override
+    public int updateStock(int productId, int quantity) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update products set stock = stock + ? where product_id = ? AND is_deleted = 0";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql)) {
+            psmt.setInt(1, quantity); // 이 메서드 호출부에서 빼야 하는 거면 파라미터로 음수를 넘겨줄거임 (주문) <-> 더해야 하는 거면 양수 넘겨줄거임 (취소 OR 재고충족)
+            psmt.setInt(2, productId);
+
+            return psmt.executeUpdate();
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql : {}, error : {}", sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by updating Stock", e);
+        }
+    }
+
+    @Override
+    public int delete(int productId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update products set is_deleted = 1 where product_id = ?";
+
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
+            psmt.setInt(1, productId);
+
+            return psmt.executeUpdate();
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error("sql : {}, error : {}", sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by deleting products: ", e);
+        }
+    }
+}
