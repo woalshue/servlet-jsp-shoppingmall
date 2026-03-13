@@ -12,21 +12,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- //todo#5-1 ControllerFactory 초기화, 아래 설명을 참고하여 구현합니다.
- // * 1. Set<Class<?>> c 에는 com.nhnacademy.shoppingmall.common.initialize.WebAppInitializer 에서  HandlesTypes에
- // * com.nhnacademy.shoppingmall.common.mvc.controller.BaseController.class인 class를 set에 담겨서 parameter로 전달 됩니다.
- // * BaseController를 구현한 Controller class가 전달됩니다.
- // *
- // * 2.Java Reflection API를 사용하여 Controller class의 instance를 생성하고 beanMap에 등록합니다. key/value는 다음과 같습니다.
- // *  ex) key= GET-/index.do , value = IndexController's instance
- // *
- // * 3. @RequestMapping(method = RequestMapping.Method.GET,value = {"/index.do","/main.do"}) 처럼 value는 String 배열일 수 있습니다.
- // *  즉 /index.do, /main.do -> IndexController로 맵핑 됩니다.
- //todo#5-2 ctx(ServletContext)에  attribute를 추가합니다. -> key : CONTEXT_CONTROLLER_FACTORY_NAME, value : ControllerFactory
- //todo#5-3 beanMap에서 controller 객체를 반환 합니다.
- //todo#5-4 request의 method, servletPath를 이용해서 Controller 객체를 반환합니다.
- //todo#5-5 method, path를 이용해서 Controller 객체를 반환 합니다.
- //todo#5-6  {method}-{key}  형식으로 Key를 반환 합니다.
+ * //todo#5-1 ControllerFactory 초기화, 아래 설명을 참고하여 구현합니다.
+ * // * 1. Set<Class<?>> c 에는 com.nhnacademy.shoppingmall.common.initialize.WebAppInitializer 에서  HandlesTypes에
+ * // * com.nhnacademy.shoppingmall.common.mvc.controller.BaseController.class인 class를 set에 담겨서 parameter로 전달 됩니다.
+ * // * BaseController를 구현한 Controller class가 전달됩니다.
+ * // *
+ * // * 2.Java Reflection API를 사용하여 Controller class의 instance를 생성하고 beanMap에 등록합니다. key/value는 다음과 같습니다.
+ * // *  ex) key= GET-/index.do , value = IndexController's instance
+ * // *
+ * // * 3. @RequestMapping(method = RequestMapping.Method.GET,value = {"/index.do","/main.do"}) 처럼 value는 String 배열일 수 있습니다.
+ * // *  즉 /index.do, /main.do -> IndexController로 맵핑 됩니다.
+ * //todo#5-2 ctx(ServletContext)에  attribute를 추가합니다. -> key : CONTEXT_CONTROLLER_FACTORY_NAME, value : ControllerFactory
+ * //todo#5-3 beanMap에서 controller 객체를 반환 합니다.
+ * //todo#5-4 request의 method, servletPath를 이용해서 Controller 객체를 반환합니다.
+ * //todo#5-5 method, path를 이용해서 Controller 객체를 반환 합니다.
+ * //todo#5-6  {method}-{key}  형식으로 Key를 반환 합니다.
  */
 
 @Slf4j
@@ -44,25 +44,37 @@ public class ControllerFactory {
             log.info("Controller not found");
             return;
         }
-        for (Class<?>  clazz : c) {
+
+        for (Class<?> clazz : c) {
             RequestMapping requestMapping = clazz.getAnnotation(RequestMapping.class);
+
             if (Objects.isNull(requestMapping)) {
                 continue;
                 // Tomcat이 @HandlesTypes(BaseController.class)를 보고 BaseController 구현체를 전부 찾아서 Set<Class<?>>에 담아 전달
                 // 그 중 @RequestMapping이 없는 클래스는 skip
             }
+
             try {
                 Object instance; // Controller 객체
+
                 try {
                     instance = clazz.getDeclaredConstructor(ServletContext.class).newInstance(ctx);
                 } catch (NoSuchMethodException e) {
                     instance = clazz.getDeclaredConstructor().newInstance();
                 }
+
+                // TODO (재민) 원본 컨트롤러를 프록시로 감쌈
+                // controllerWithProxy는 이제 트랜잭션 기능이 있는 컨트롤러가됨
+                // for문 밖에서 생성했기 때문에 하나의 컨트롤러 인스턴스에 대해 프록시도 딱 하나만 생성됨 (싱글톤)
+                BaseController controllerWithProxy = new TransactionProxy((BaseController) instance);
+
                 for (String value : requestMapping.value()) {
                     // beanMap에 저장하는 key와 value는 @RequestMapping에 정의되어 있음
                     String key = getKey(requestMapping.method().name(), value);
                     log.debug("key: {}", key);
-                    beanMap.put(key, instance);
+
+                    // 원본이 아닌 프록시를 저장
+                    beanMap.put(key, controllerWithProxy);
                 }
             } catch (Exception e) {
                 throw new RuntimeException(e);

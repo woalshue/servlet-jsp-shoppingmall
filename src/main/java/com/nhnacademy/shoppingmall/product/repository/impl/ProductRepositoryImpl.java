@@ -16,6 +16,8 @@ import java.util.Optional;
 @Slf4j
 public class ProductRepositoryImpl implements ProductRepository {
 
+    private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
+
     @Override
     public int save(Product product) {
         Connection connection = DbConnectionThreadLocal.getConnection();
@@ -40,7 +42,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql : {}, error : {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Product Save Error", e);
         }
 
@@ -74,7 +76,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql : {}, error {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Product FindById Error", e);
         }
 
@@ -94,7 +96,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql: {}, error: {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by counting products", e);
         }
 
@@ -190,7 +192,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql: {}, error: {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by listing products: ", e);
         }
 
@@ -214,7 +216,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             return psmt.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql : {}, error : {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by updating products: ", e);
         }
     }
@@ -231,7 +233,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             return psmt.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql : {}, error : {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by updating Stock", e);
         }
     }
@@ -247,8 +249,30 @@ public class ProductRepositoryImpl implements ProductRepository {
             return psmt.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
-            log.error("sql : {}, error : {}", sql, e.getMessage());
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by deleting products: ", e);
         }
+    }
+
+    @Override
+    public int findStockByProductId(int productId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select stock from products where product_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by finding stock by product_id: ", e);
+        }
+
+        return 0;
     }
 }

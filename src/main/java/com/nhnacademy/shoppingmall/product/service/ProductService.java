@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.product.service;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.dto.DtoSet;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
@@ -10,10 +11,10 @@ import java.util.List;
 public interface ProductService {
 
     // 상품 등록 (상품정보 + 카테고리 연결 + 상세 이미지)
-    int saveProduct(Product product, List<Integer> categoryIds, List<String> imageUrls);
+    int saveProduct(DtoSet.ProductSaveSet productSet);
 
     // 상품 수정 (상품정보 수정 + 기존 카테고리/이미지 삭제 후 재등록)
-    void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls);
+    void updateProduct(DtoSet.ProductSaveSet productSet);
 
     // 상품 삭제 (카테고리 연결정보/이미지정보 우선 삭제 후 상품 삭제)
     void deleteProduct(int productId);
@@ -33,4 +34,5 @@ public interface ProductService {
     // 해당 상품의 이미지들
     List<ProductImage> getProductImageList(int productId);
 
+    int updateProductStock(int productId, int quantity);
 }

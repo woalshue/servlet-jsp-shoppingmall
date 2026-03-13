@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 @Slf4j
-@WebFilter(urlPatterns = "/mypage/*")
+@WebFilter(urlPatterns = "/mypage/*, /cart.do, /cart/*, /order.do, /order/*")
 // 누구의 session으로 로그인 되어 있는지, point filter 하다가 나옴
 public class LoginCheckFilter extends HttpFilter {
     @Override

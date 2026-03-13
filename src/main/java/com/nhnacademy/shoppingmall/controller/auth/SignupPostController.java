@@ -47,6 +47,7 @@ public class SignupPostController implements BaseController {
         try {
             // 회원가입 시 포인트 적립이므로 orderId 필드는 널로 처리
             requestChannel.addRequest(new PointChannelRequest(userId, 1_000_000, null, "회원가입 포인트 적립"));
+            // todo pointHistory 저장 로직 추가
         } catch (InterruptedException e) {
             log.error("회원가입 포인트 요청 중 실패 : {}", e.getMessage());
             Thread.currentThread().interrupt();

@@ -1,15 +1,14 @@
 package com.nhnacademy.shoppingmall.thread.request.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
-import com.nhnacademy.shoppingmall.point.domain.PointHistory;
+import com.nhnacademy.shoppingmall.point.domain.RatePointPolicy;
 import com.nhnacademy.shoppingmall.point.exception.PointInvalidException;
-import com.nhnacademy.shoppingmall.point.repository.impl.PointHistoryRepositoryImpl;
-import com.nhnacademy.shoppingmall.point.service.PointHistoryService;
-import com.nhnacademy.shoppingmall.point.service.impl.PointHistoryServiceImpl;
+import com.nhnacademy.shoppingmall.point.repository.impl.PointRepositoryImpl;
+import com.nhnacademy.shoppingmall.point.service.PointService;
+import com.nhnacademy.shoppingmall.point.service.impl.PointServiceImpl;
 import com.nhnacademy.shoppingmall.thread.request.ChannelRequest;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
-import com.nhnacademy.shoppingmall.user.service.UserService;
-import com.nhnacademy.shoppingmall.user.service.impl.UserServiceImpl;
+
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
@@ -27,8 +26,7 @@ public class PointChannelRequest extends ChannelRequest {
     private final Integer orderId;
     private final String description;
 
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
-    private final PointHistoryService pointHistoryService = new PointHistoryServiceImpl(new PointHistoryRepositoryImpl());
+    private final PointService pointService = new PointServiceImpl(new PointRepositoryImpl(), new UserRepositoryImpl());
 
     public PointChannelRequest(String userId, int point, Integer orderId, String description) {
         if (Objects.isNull(userId) || userId.isBlank()) {
@@ -50,25 +48,9 @@ public class PointChannelRequest extends ChannelRequest {
     public void execute() {
         DbConnectionThreadLocal.initialize();
         try {
-            // 포인트 업데이트 실행
-            this.userService.updatePoint(userId, point);
-
-            // 2. [추가 제언] 포인트 이력 저장 (회원가입 축하 포인트)
-            // pointHistoryService.saveHistory(new PointHistory(userId, point, "회원가입 축하", ...));
-
-            PointHistory pointHistory;
-
-            if (Objects.nonNull(this.orderId)) {
-                pointHistory = PointHistory.creatingOrder(userId, orderId, point, description);
-            } else {
-                pointHistory = PointHistory.creatingPoint(userId, point, description);
-            }
-
-            this.pointHistoryService.savePointHistory(pointHistory);
-
-            log.debug("Point 적립 및 이력 저장 완료: {}", pointHistory);
-
-            log.debug("pointChannel execute - userId: {}, point: {}", userId, point);
+            // 이미 PointService에 구현된 놈에게 처리하라고 함
+            this.pointService.recordPointChange(userId, point, description, orderId);
+            log.debug("Point 적립 완료: userId = {}, point = {}", userId, point);
         } catch (Exception e) {
             DbConnectionThreadLocal.setSqlError(true);
             log.error("point update error: ", e);

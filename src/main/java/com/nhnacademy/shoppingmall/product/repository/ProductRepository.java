@@ -23,4 +23,6 @@ public interface ProductRepository {
     int updateStock(int productId, int stock);
 
     int delete(int productId);
+
+    int findStockByProductId(int productId);
 }

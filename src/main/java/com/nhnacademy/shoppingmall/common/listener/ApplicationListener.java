@@ -2,6 +2,8 @@ package com.nhnacademy.shoppingmall.common.listener;
 
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.point.domain.PointPolicy;
+import com.nhnacademy.shoppingmall.point.domain.RatePointPolicy;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -24,7 +26,7 @@ import java.util.Objects;
 public class ApplicationListener implements ServletContextListener {
 
     private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
-
+    
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         sce.getServletContext().setAttribute(ApplicationConst.USER_SERVICE, userService);

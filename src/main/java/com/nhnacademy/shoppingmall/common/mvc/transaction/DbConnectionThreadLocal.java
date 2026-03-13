@@ -67,7 +67,7 @@ public class DbConnectionThreadLocal {
             } finally {
                 try {
                     //todo#2-4 사용이 완료된 connection은 close를 호출하여 connection pool에 반환합니다.
-                    connection.close();
+                    connection.close(); // 커넥션 풀에 의해 생성된 커넥션은 close 할 시 커넥션 풀에 반납됨 (소켓 연결 끊는 것 아님)
                 } catch (SQLException e) {
                     throw new NonConnectionException("Error is occurred by sql, %s, %s".formatted(e.getMessage(), e));
                 }

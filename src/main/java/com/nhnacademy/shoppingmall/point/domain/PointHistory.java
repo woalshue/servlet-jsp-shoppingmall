@@ -32,7 +32,7 @@ public record PointHistory(long pointHistoryId,
         return new PointHistory(userId, orderId, point, description);
     }
 
-    // 일반 적립
+    // 일반 적립 (최초 웰컴 적립 혹은 그냥 막 퍼주고 싶을 때.. 뭐 그럴 때 뭔지 알지?)
     public static PointHistory creatingPoint(String userId, int point, String description) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new PointInvalidException("userId cannot be null OR blank");

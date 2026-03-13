@@ -1,0 +1,291 @@
+package com.nhnacademy.shoppingmall.order.repository.impl;
+
+import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.order.domain.Order;
+import com.nhnacademy.shoppingmall.order.exception.OrderTableException;
+import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
+import lombok.extern.slf4j.Slf4j;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+public class OrderRepositoryImpl implements OrderRepository {
+
+    private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
+
+    // 주문 생성 (생성된 order_id 리턴)
+    @Override
+    public int save(Order order) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "insert into orders (user_id, total_price, point_used, point_earned, created_at, delivery_address) values (?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, order.getUserId());
+            ps.setInt(2, order.getTotalPrice());
+            ps.setInt(3, order.getPointUsed());
+            ps.setInt(4, order.getPointEarned());
+            ps.setTimestamp(5, Timestamp.valueOf(order.getCreatedAt()));
+            ps.setString(6, order.getDeliveryAddress());
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by save order: ", e);
+        }
+
+        return 0;
+    }
+
+    // 주문 한 건 조회 (주문 상세 보기)
+    @Override
+    public Optional<Order> findByOrderId(int orderId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from orders where order_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapToOrder(rs));
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding Order by order_id: ", e);
+        }
+
+        return Optional.empty();
+    }
+
+    // 활성 유저의 주문만 조회
+    @Override
+    public Page<Order> findAllByActiveUser(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select o.*" +
+                "from orders o " +
+                "join users u on o.user_id = u.user_id " +
+                "where u.is_deleted = 0 " +
+                "order by o.created_at desc limit ? offset ?";
+
+        String countSql = "select count(*) from orders o join users u on o.user_id = u.user_id where u.is_deleted = 0";
+
+        List<Order> orders = new ArrayList<>();
+        long totalCount = 0;
+
+        try {
+            try (PreparedStatement psCount = connection.prepareStatement(countSql);
+                 ResultSet rsCount = psCount.executeQuery();) {
+                if (rsCount.next()) {
+                    totalCount = rsCount.getLong(1);
+                }
+            }
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        orders.add(mapToOrder(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding all order where active user's: ", e);
+        }
+
+        return new Page<>(orders, totalCount);
+    }
+
+    // 탈퇴 유저의 주문만 조회
+    @Override
+    public Page<Order> findAllByDeletedUser(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select o.*" +
+                "from orders o " +
+                "join users u on o.user_id = u.user_id " +
+                "where u.is_deleted = 1 " +
+                "order by o.created_at desc limit ? offset ?";
+
+        String countSql = "select count(*) from orders o join users u on o.user_id = u.user_id where u.is_deleted = 1";
+
+        List<Order> orders = new ArrayList<>();
+        long totalCount = 0;
+
+        try {
+            try (PreparedStatement psCount = connection.prepareStatement(countSql);
+                 ResultSet rsCount = psCount.executeQuery()) {
+                if (rsCount.next()) totalCount = rsCount.getLong(1);
+            }
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        orders.add(mapToOrder(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding all order where deleted users's: ", e);
+        }
+
+        return new Page<>(orders, totalCount);
+    }
+
+    // 페이징 계산을 위한 전체 개수 조회
+    @Override
+    public long totalCountByUserId(String userId) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders where user_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by counting total by user_id: ", e);
+        }
+
+        return 0l;
+    }
+
+    // 특정 유저의 전체 주문 내역 페이징 조회 (마이페이지에서)
+    @Override
+    public Page<Order> findAllByUserId(String userId, int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from orders where user_id = ? order by created_at desc limit ? offset ?";
+
+        List<Order> orders = new ArrayList<>();
+        long totalCount = totalCountByUserId(userId);
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int offset = (page - 1) * pageSize;
+
+            ps.setString(1, userId);
+            ps.setInt(2, pageSize);
+            ps.setInt(3, offset);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    orders.add(mapToOrder(rs));
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding Orders by user_id", e);
+        }
+
+        return new Page<>(orders, totalCount);
+    }
+
+    // 페이징 계산을 위한 전체 개수 조회
+    @Override
+    public long totalCount() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by counting total", e);
+        }
+
+        return 0l;
+    }
+
+    // 모든 유저의 주문 내역 페이징 조회
+    @Override
+    public Page<Order> findAllIncludingDeleteUser(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from orders order by created_at desc limit ? offset ?";
+
+        List<Order> orders = new ArrayList<>();
+        long totalCount = totalCount();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            int offset = (page - 1) * pageSize;
+
+            ps.setInt(1, pageSize);
+            ps.setInt(2, offset);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    orders.add(mapToOrder(rs));
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding All Orders", e);
+        }
+
+        return new Page<>(orders, totalCount);
+    }
+
+    // 주문 상태 변경 (CONOFIRMED -> CANCELLED 이런 식으로)
+    @Override
+    public int updateStatus(int orderId, Order.Status status) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update orders set status = ? where order_id = ?";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, status.name());
+            ps.setInt(2, orderId);
+            return ps.executeUpdate();
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by update order status: ", e);
+        }
+    }
+
+    private Order mapToOrder(ResultSet rs) throws SQLException {
+        return new Order(
+                rs.getInt("order_id"),
+                rs.getString("user_id"),
+                rs.getInt("total_price"),
+                rs.getInt("point_used"),
+                rs.getInt("point_earned"),
+                rs.getTimestamp("created_at").toLocalDateTime(),
+                Order.Status.valueOf(rs.getString("status")),
+                rs.getString("delivery_address")
+        );
+    }
+}

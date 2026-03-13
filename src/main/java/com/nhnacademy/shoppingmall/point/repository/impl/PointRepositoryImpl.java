@@ -4,7 +4,7 @@ import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLoca
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.point.domain.PointHistory;
 import com.nhnacademy.shoppingmall.point.exception.PointException;
-import com.nhnacademy.shoppingmall.point.repository.PointHistoryRepository;
+import com.nhnacademy.shoppingmall.point.repository.PointRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
@@ -12,16 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
-public class PointHistoryRepositoryImpl implements PointHistoryRepository {
-
-    private static final int PAGESIZE = 10;
+public class PointRepositoryImpl implements PointRepository {
 
     @Override
     public int save(PointHistory pointHistory) {
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "insert into point_histories (user_id, order_id, point, description, created_at) VALUES (?, ?, ?, ?, ?)";
 
-        try (PreparedStatement psmt = connection.prepareStatement(sql);) { // 저장 직후 자바 객체에 아이디 즉시 채워주기 위해
+        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
             psmt.setString(1, pointHistory.userId());
             psmt.setObject(2, pointHistory.orderId()); // 널일수도 있음 (적립이면)
             psmt.setInt(3, pointHistory.point());
@@ -59,7 +57,7 @@ public class PointHistoryRepositoryImpl implements PointHistoryRepository {
     }
 
     @Override
-    public Page<PointHistory> getPointHistoryList(String userId, int page) {
+    public Page<PointHistory> getPointHistoryList(String userId, int page, int pageSize) {
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "select * from point_histories where user_id = ? order by created_at desc limit ?, ?"; // 최신 이력 위로 오도록 정렬
 
@@ -68,11 +66,11 @@ public class PointHistoryRepositoryImpl implements PointHistoryRepository {
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
             // 오프셋 계산: (현재페이지 - 1) * 페이지당 로우 수
-            int offset = (page - 1) * PAGESIZE;
+            int offset = (page - 1) * pageSize;
 
             psmt.setString(1, userId);
             psmt.setInt(2, offset);
-            psmt.setInt(3, PAGESIZE);
+            psmt.setInt(3, pageSize);
 
             try (ResultSet rs = psmt.executeQuery()) {
                 while (rs.next()) {

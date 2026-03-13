@@ -162,10 +162,13 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateUserPoint(String userId, int point) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set user_point = user_point + ? where user_id = ? and is_deleted = 0;";
+        String sql = "update users set user_point = user_point + ? where user_id = ? AND users.user_point + ? >= 0 AND is_deleted = 0;";
+
         try(PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, point);
             ps.setString(2, userId);
+            ps.setInt(3, point);
+
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);

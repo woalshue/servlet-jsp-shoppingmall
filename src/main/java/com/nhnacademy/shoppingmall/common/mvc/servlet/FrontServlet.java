@@ -47,8 +47,7 @@ public class FrontServlet extends HttpServlet {
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) {
         try {
-
-            DbConnectionThreadLocal.initialize();
+//            DbConnectionThreadLocal.initialize();
 
             BaseController baseController = (BaseController) controllerFactory.getController(req);
             String viewName = baseController.execute(req, resp);
@@ -66,13 +65,13 @@ public class FrontServlet extends HttpServlet {
                 req.setAttribute(ViewResolver.LAYOUT_CONTENT_HOLDER, viewResolver.getPath(viewName));
 
                 RequestDispatcher rd = req.getRequestDispatcher(layout);
-                rd.include(req, resp);
+                rd.include(req, resp); // forward를 써 줘도 됨 (리뷰)
             }
         } catch (Exception e) {
             log.error("error:", e);
             log.error("error: {}", e.getMessage());
-            DbConnectionThreadLocal.setSqlError(true);  // rollback을 위한 true
-            req.setAttribute("exception", e);
+//            DbConnectionThreadLocal.setSqlError(true); // rollback을 위한 true
+//            req.setAttribute("exception", e);
             try {
                 req.getRequestDispatcher("/WEB-INF/views/error/error.jsp").forward(req, resp);
             } catch (Exception ex) {
@@ -80,7 +79,7 @@ public class FrontServlet extends HttpServlet {
                 log.error("error: {}", ex.getMessage());
             }
         } finally {
-            DbConnectionThreadLocal.reset();
+            DbConnectionThreadLocal.reset();  // 명시적
         }
     }
 

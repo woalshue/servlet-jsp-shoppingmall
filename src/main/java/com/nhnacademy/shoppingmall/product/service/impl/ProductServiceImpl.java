@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.product.service.impl;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.Inject;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.Service;
+import com.nhnacademy.shoppingmall.dto.DtoSet;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductConst;
@@ -27,34 +28,36 @@ import static com.nhnacademy.shoppingmall.product.domain.ProductConst.NO_IMAGE;
  */
 public class ProductServiceImpl implements ProductService {
 
-    private final transient CategoryRepository categoryRepository;
-    private final transient ProductCategoryRepository productCategoryRepository;
-    private final transient ProductImageRepository productImageRepository;
-    private final transient ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductCategoryRepository productCategoryRepository;
+    private final ProductImageRepository productImageRepository;
+    private final ProductRepository productRepository;
 
-    public ProductServiceImpl(CategoryRepository categoryRepository,
-                              ProductCategoryRepository productCategoryRepository,
-                              ProductImageRepository productImageRepository,
-                              ProductRepository productRepository
+    public ProductServiceImpl(final CategoryRepository categoryRepository,
+                              final ProductCategoryRepository productCategoryRepository,
+                              final ProductImageRepository productImageRepository,
+                              final ProductRepository productRepository
     ) {
-        this.categoryRepository = categoryRepository;
-        this.productCategoryRepository = productCategoryRepository;
-        this.productImageRepository = productImageRepository;
-        this.productRepository = productRepository;
+        this.categoryRepository = Objects.requireNonNull(categoryRepository);
+        this.productCategoryRepository = Objects.requireNonNull(productCategoryRepository);
+        this.productImageRepository = Objects.requireNonNull(productImageRepository);
+        this.productRepository = Objects.requireNonNull(productRepository);
     }
 
     // 상품 등록
     @Override
-    public int saveProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
-        if (Objects.isNull(product)) {
-            throw new ProductException("product cannot be null");
+    public int saveProduct(DtoSet.ProductSaveSet productSaveSet) {
+
+        if (Objects.isNull(productSaveSet)) {
+            throw new ProductException("productSet cannot be null");
         }
+
         // 상품 기본 정보 저장 및 생성된 상품아이디 반환
-        int productId = this.productRepository.save(product);
+        int productId = this.productRepository.save(productSaveSet.product());
 
         // 카테고리 연결 (최대 3개)
-        if (Objects.nonNull(categoryIds)) {
-            for (int categoryId : categoryIds) {
+        if (Objects.nonNull(productSaveSet.categoryIds())) {
+            for (int categoryId : productSaveSet.categoryIds()) {
                 categoryRepository.findById(categoryId)
                         .orElseThrow(
                                 () -> new CategoryInvalidException("category not found: %s".formatted(categoryId)));
@@ -65,8 +68,8 @@ public class ProductServiceImpl implements ProductService {
         }
 
         // 상세 이미지 저장
-        if (Objects.nonNull(imageUrls)) {
-            for (String imageUrl : imageUrls) {
+        if (Objects.nonNull(productSaveSet.imageUrls())) {
+            for (String imageUrl : productSaveSet.imageUrls()) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
                     throw new ProductImageInvalidException("imageUrl cannot be null or blank");
                 }
@@ -75,42 +78,43 @@ public class ProductServiceImpl implements ProductService {
         } else {
             productImageRepository.save(productId, ProductConst.NO_IMAGE);
         }
+
         return productId;
     }
 
     // 상품 수정 (삭제 후 재등록)
     @Override
-    public void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
-        if (Objects.isNull(product)) {
+    public void updateProduct(DtoSet.ProductSaveSet productSaveSet) {
+        if (Objects.isNull(productSaveSet)) {
             throw new ProductException("product cannot be null");
         }
         // 기본 정보 수정
-        this.productRepository.update(product);
+        this.productRepository.update(productSaveSet.product());
 
         // 기존 연결 (카테고리, 이미지) 싹 지우기
-        this.productCategoryRepository.deleteByProductId(product.productId());
-        this.productImageRepository.deleteByProductId(product.productId());
+        this.productCategoryRepository.deleteByProductId(productSaveSet.product().productId());
+        this.productImageRepository.deleteByProductId(productSaveSet.product().productId());
 
-        if (Objects.nonNull(categoryIds)) {
-            for (int categoryId : categoryIds) {
+        if (Objects.nonNull(productSaveSet.categoryIds())) {
+            for (int categoryId : productSaveSet.categoryIds()) {
                 categoryRepository.findById(categoryId)
                         .orElseThrow(
                                 () -> new CategoryInvalidException("category not found: %s".formatted(categoryId)));
-                this.productCategoryRepository.save(product.productId(), categoryId);
+                this.productCategoryRepository.save(productSaveSet.product().productId(), categoryId);
             }
         } else {
             throw new CategoryInvalidException("categoryIds cannot be null");
         }
 
-        if (Objects.nonNull(imageUrls)) {
-            for (String imageUrl : imageUrls) {
+        if (Objects.nonNull(productSaveSet.imageUrls())) {
+            for (String imageUrl : productSaveSet.imageUrls()) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
                     throw new ProductImageInvalidException("imageUrl cannot be null or blank");
                 }
-                this.productImageRepository.save(product.productId(), imageUrl);
+                this.productImageRepository.save(productSaveSet.product().productId(), imageUrl);
             }
         } else {
-            productImageRepository.save(product.productId(), ProductConst.NO_IMAGE);
+            productImageRepository.save(productSaveSet.product().productId(), ProductConst.NO_IMAGE);
         }
     }
 
@@ -176,5 +180,13 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductInvalidException("productId cannot be negative or zero");
         }
         return this.productImageRepository.findByProductId(productId);
+    }
+
+    @Override
+    public int updateProductStock(int productId, int quantity) {
+        if (productId <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        return productRepository.updateStock(productId, quantity);
     }
 }

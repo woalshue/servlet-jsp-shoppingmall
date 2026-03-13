@@ -8,10 +8,10 @@ import java.util.Objects;
 @Getter
 @ToString
 @EqualsAndHashCode
-public class User  {
+public class User {
 
-    public enum Auth{
-        ROLE_ADMIN,ROLE_USER
+    public enum Auth {
+        ROLE_ADMIN, ROLE_USER
     }
 
     private final String userId;
@@ -26,7 +26,7 @@ public class User  {
     private LocalDateTime latestLoginAt;
 
     @SuppressWarnings("java:S107")
-    public User (String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt){
+    public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt) {
         this.userId = Objects.requireNonNull(userId, "userId cannot be null");
         this.userName = Objects.requireNonNull(userName, "userName cannot be null");
         this.userPassword = Objects.requireNonNull(userPassword, "userPassword cannot be null");
@@ -34,7 +34,7 @@ public class User  {
         this.userAuth = Objects.requireNonNull(userAuth, "userAuth cannot be null");
         this.userPoint = userPoint;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
-        this.latestLoginAt =latestLoginAt;
+        this.latestLoginAt = latestLoginAt;
     }
 
     public void setUserName(String userName) {
@@ -70,5 +70,9 @@ public class User  {
             throw new IllegalArgumentException("userPoint cannot be negative");
         }
         this.userPoint = userPoint;
+    }
+
+    public boolean isEnoughPoint(int totalPrice) {
+        return this.userPoint >= totalPrice;
     }
 }

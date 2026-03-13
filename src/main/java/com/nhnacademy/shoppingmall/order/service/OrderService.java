@@ -1,0 +1,31 @@
+package com.nhnacademy.shoppingmall.order.service;
+
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.order.domain.Order;
+import com.nhnacademy.shoppingmall.order.domain.OrderItem;
+
+import java.util.List;
+
+public interface OrderService {
+
+    // '어떤 상품을 샀는지' 까지 포함
+    public int saveOrder(String userId, String deliveryAddress, List<OrderItem> items);
+
+    void updateStatus(int orderId, Order.Status status);
+
+    // 주문 한건
+    Order getOrder(int orderId);
+
+    // 한 유저의 주문 - myPage
+    Page<Order> getMyOrders(String userId, int page, int pageSize);
+
+    // 모든 주문 list - 관리자
+    Page<Order> getTotalOrders(int page, int pageSize);
+
+    // is_deleted: 0 (활성 상태인 유저)
+    Page<Order> getActiveUserOrders(int page, int pageSize);
+
+    // is_deleted: 1 (회원 탈퇴한 유저)
+    Page<Order> getDeletedUserOrders(int page, int pageSize);
+
+}
