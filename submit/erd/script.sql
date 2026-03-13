@@ -290,3 +290,19 @@ ALTER TABLE `nhn_academy_46`.`point_histories`
 
 alter table 'nhn_academy_46'.'products' add column 'is_deleted' boolean not null default 0 comment '삭제여부 0: 정상, 1: 삭제';
 
+create table `nhn_academy_46`.`point_policy` (
+    point_policy_id int not null auto_increment comment '포인트 정책 아이디',
+    point_rate double not null comment '포인트 적립률',
+    primary key (`point_policy_id`),
+    check (0 < `point_rate`),
+    check ( `point_rate` < 100 )
+)
+    ENGINE = InnoDB
+    DEFAULT CHARACTER SET = utf8mb4
+    COLLATE = utf8mb4_0900_ai_ci
+    COMMENT = '포인트 정책';
+
+insert into nhn_academy_46.point_policy (point_rate) values (10);
+
+select * from point_policy;
+

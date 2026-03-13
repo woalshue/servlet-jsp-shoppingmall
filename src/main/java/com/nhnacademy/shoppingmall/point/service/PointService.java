@@ -15,4 +15,7 @@ public interface PointService {
     Page<PointHistory> getPointHistoryList(String userId, int page, int pageSize);
 
     int calculate(int totalPrice);
+
+    void updatePolicy(double rate);
+
 }

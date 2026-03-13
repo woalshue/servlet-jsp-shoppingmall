@@ -4,15 +4,22 @@ import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.point.domain.PointPolicy;
 import com.nhnacademy.shoppingmall.point.domain.RatePointPolicy;
+import com.nhnacademy.shoppingmall.product.repository.CategoryRepository;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import com.nhnacademy.shoppingmall.product.repository.impl.CategoryRepositoryImpl;
+import com.nhnacademy.shoppingmall.product.repository.impl.ProductRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import com.nhnacademy.shoppingmall.user.repository.impl.UserRepositoryImpl;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.service.impl.UserServiceImpl;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -29,6 +36,8 @@ public class ApplicationListener implements ServletContextListener {
     
     @Override
     public void contextInitialized(ServletContextEvent sce) {
+        ServletContext context = sce.getServletContext();
+
         sce.getServletContext().setAttribute(ApplicationConst.USER_SERVICE, userService);
         DbConnectionThreadLocal.initialize();
 

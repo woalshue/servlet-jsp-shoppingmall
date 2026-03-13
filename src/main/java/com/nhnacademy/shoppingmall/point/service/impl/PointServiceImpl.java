@@ -6,6 +6,8 @@ import com.nhnacademy.shoppingmall.point.domain.PointPolicy;
 import com.nhnacademy.shoppingmall.point.domain.RatePointPolicy;
 import com.nhnacademy.shoppingmall.point.exception.InsufficientPointException;
 import com.nhnacademy.shoppingmall.point.exception.PointInvalidException;
+import com.nhnacademy.shoppingmall.point.exception.PointPolicyException;
+import com.nhnacademy.shoppingmall.point.repository.PointPolicyRepository;
 import com.nhnacademy.shoppingmall.point.repository.PointRepository;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.user.domain.User;
@@ -13,6 +15,7 @@ import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
 import java.util.Objects;
 
 @Slf4j
@@ -20,17 +23,15 @@ public class PointServiceImpl implements PointService {
 
     private final PointRepository pointRepository;
     private final UserRepository userRepository;
-    private final PointPolicy pointPolicy;
+    private final PointPolicyRepository pointPolicyRepository;
+    private PointPolicy pointPolicy; // 캐시
+    private final double DEFAULT_RATE = 10.0;
 
     // 하드코딩 막기 위한 (차후 정책 변경 위해)
-    public PointServiceImpl(PointRepository pointRepository, UserRepository userRepository, PointPolicy pointPolicy) {
+    public PointServiceImpl(PointRepository pointRepository, UserRepository userRepository, PointPolicyRepository pointPolicyRepository) {
         this.pointRepository = Objects.requireNonNull(pointRepository, "pointHistory cannot be null");
         this.userRepository = Objects.requireNonNull(userRepository, "userRepository cannot be null");
-        this.pointPolicy = pointPolicy;
-    }
-
-    public PointServiceImpl(PointRepository pointRepository, UserRepository userRepository) {
-        this(pointRepository, userRepository, new RatePointPolicy(0.1));
+        this.pointPolicyRepository = Objects.requireNonNull(pointPolicyRepository);
     }
 
     // 주문 외에 회원가입 적립 위한 메서드 (PointChannelRequest에서 이거 호출)
@@ -121,6 +122,27 @@ public class PointServiceImpl implements PointService {
 
     @Override
     public int calculate(int totalPrice) {
+        if (Objects.isNull(pointPolicy)) {
+            Double rate = pointPolicyRepository.findRecent();
+            if (Objects.isNull(rate)) {
+                throw new PointPolicyException("No point policy found. Please register a policy first");
+            }
+            pointPolicy = new RatePointPolicy(rate / 100.0);
+            log.debug("pointPolicy cash reset: rate: {}", rate);
+        }
         return pointPolicy.calculate(totalPrice);
+    }
+
+    /**
+     * @param rate 퍼센트 단위 (예: 10.0 = 10%)
+     */
+    @Override
+    public void updatePolicy(double rate) {
+        if (rate < 0 || rate > 100) {
+            throw new PointInvalidException("rate must be between 0 and 100");
+        }
+        pointPolicyRepository.save(rate);
+        pointPolicy = new RatePointPolicy(rate / 100.0);
+        log.debug("pointPolicy cash renewal = {}", rate);
     }
 }
