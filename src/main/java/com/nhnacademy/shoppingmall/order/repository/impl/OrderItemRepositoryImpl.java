@@ -99,8 +99,8 @@ public class OrderItemRepositoryImpl implements OrderItemRepository {
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
 
-            log.error(SQL_LOG_FORMAT + "(count query error)", sql, e.getMessage());
-            log.error(SQL_LOG_FORMAT + "(select * query error)", countSql, e.getMessage());
+            log.error(SQL_LOG_FORMAT + "(count query error)", countSql, e.getMessage());
+            log.error(SQL_LOG_FORMAT + "(select * query error)", sql, e.getMessage());
 
             throw new OrderItemTableException("Error is occurred by find all order items: ", e);
         }

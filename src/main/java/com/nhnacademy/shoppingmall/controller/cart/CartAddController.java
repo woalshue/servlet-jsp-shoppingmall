@@ -5,6 +5,7 @@ import com.nhnacademy.shoppingmall.cart.service.CartService;
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +31,7 @@ public class CartAddController implements BaseController {
             throw new CartItemInvalidException("product cannot be null or blank");
         }
         if (Objects.isNull(quantityParam) || quantityParam.isBlank()) {
-            throw new CartItemInvalidException("product cannot be null or blank");
+            throw new CartItemInvalidException("quantity cannot be null or blank");
         }
 
         int productId;
@@ -55,7 +56,6 @@ public class CartAddController implements BaseController {
         // 서비스 실행
         cartService.addItem(userSession.getUserId(), productId, quantity);
 
-
-        return "";
+        return "redirect:/cart.do";
     }
 }

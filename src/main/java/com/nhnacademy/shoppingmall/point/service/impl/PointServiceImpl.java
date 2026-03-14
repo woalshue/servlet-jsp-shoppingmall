@@ -10,12 +10,9 @@ import com.nhnacademy.shoppingmall.point.exception.PointPolicyException;
 import com.nhnacademy.shoppingmall.point.repository.PointPolicyRepository;
 import com.nhnacademy.shoppingmall.point.repository.PointRepository;
 import com.nhnacademy.shoppingmall.point.service.PointService;
-import com.nhnacademy.shoppingmall.user.domain.User;
-import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Map;
 import java.util.Objects;
 
 @Slf4j
@@ -25,7 +22,6 @@ public class PointServiceImpl implements PointService {
     private final UserRepository userRepository;
     private final PointPolicyRepository pointPolicyRepository;
     private PointPolicy pointPolicy; // 캐시
-    private final double DEFAULT_RATE = 10.0;
 
     // 하드코딩 막기 위한 (차후 정책 변경 위해)
     public PointServiceImpl(PointRepository pointRepository, UserRepository userRepository, PointPolicyRepository pointPolicyRepository) {

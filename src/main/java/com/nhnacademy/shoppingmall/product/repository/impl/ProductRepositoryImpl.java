@@ -196,7 +196,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             throw new ProductTableException("Error is occurred by listing products: ", e);
         }
 
-        return new Page<>(products, totalCount);
+        return new Page<>(products, totalCount, page, pageSize);
     }
 
     @Override

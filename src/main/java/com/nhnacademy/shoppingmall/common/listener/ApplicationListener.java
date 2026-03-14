@@ -50,7 +50,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
-        //todo#12 application 시작시 테스트 계정인 admin,user 등록합니다. 만약 존재하면 등록하지 않습니다.
+ * //todo#12 application 시작시 테스트 계정인 admin,user 등록합니다. 만약 존재하면 등록하지 않습니다.
  *
  */
 

@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.thread.request.impl;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.point.domain.RatePointPolicy;
 import com.nhnacademy.shoppingmall.point.exception.PointInvalidException;
+import com.nhnacademy.shoppingmall.point.repository.impl.PointPolicyRepositoryImpl;
 import com.nhnacademy.shoppingmall.point.repository.impl.PointRepositoryImpl;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.point.service.impl.PointServiceImpl;
@@ -26,7 +27,7 @@ public class PointChannelRequest extends ChannelRequest {
     private final Integer orderId;
     private final String description;
 
-    private final PointService pointService = new PointServiceImpl(new PointRepositoryImpl(), new UserRepositoryImpl());
+    private final PointService pointService = new PointServiceImpl(new PointRepositoryImpl(), new UserRepositoryImpl(), new PointPolicyRepositoryImpl());
 
     public PointChannelRequest(String userId, int point, Integer orderId, String description) {
         if (Objects.isNull(userId) || userId.isBlank()) {

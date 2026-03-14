@@ -55,7 +55,7 @@ public class ControllerFactory {
             }
 
             try {
-                Object instance; // Controller 객체
+                Object instance; // Controller 인스턴스
 
                 try {
                     instance = clazz.getDeclaredConstructor(ServletContext.class).newInstance(ctx);

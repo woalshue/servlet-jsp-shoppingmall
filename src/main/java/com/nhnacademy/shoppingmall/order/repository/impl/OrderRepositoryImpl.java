@@ -111,7 +111,7 @@ public class OrderRepositoryImpl implements OrderRepository {
             throw new OrderTableException("Error is occurred by finding all order where active user's: ", e);
         }
 
-        return new Page<>(orders, totalCount);
+        return new Page<>(orders, totalCount, page, pageSize);
     }
 
     // 탈퇴 유저의 주문만 조회
@@ -255,7 +255,7 @@ public class OrderRepositoryImpl implements OrderRepository {
             throw new OrderTableException("Error is occurred by finding All Orders", e);
         }
 
-        return new Page<>(orders, totalCount);
+        return new Page<>(orders, totalCount, page, pageSize);
     }
 
     // 주문 상태 변경 (CONOFIRMED -> CANCELLED 이런 식으로)
