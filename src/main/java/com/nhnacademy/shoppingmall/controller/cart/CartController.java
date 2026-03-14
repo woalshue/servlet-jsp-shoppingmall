@@ -30,7 +30,7 @@ public class CartController implements BaseController {
 
         CartResponse cartResponse = cartService.getCartItems(userSession.getUserId()); // 장바구니
 
-        request.setAttribute(ApplicationConst.CART_RESPONSE, cartResponse);
+        request.setAttribute("cartResponse", cartResponse);
 
         return "shop/cart/cart";
 

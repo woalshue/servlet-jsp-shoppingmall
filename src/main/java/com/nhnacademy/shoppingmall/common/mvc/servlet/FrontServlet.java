@@ -51,6 +51,9 @@ public class FrontServlet extends HttpServlet {
 
             BaseController baseController = (BaseController) controllerFactory.getController(req);
             String viewName = baseController.execute(req, resp);
+            if (Objects.isNull(viewName)) {
+                return;
+            }
 
             if (viewResolver.isRedirect(viewName)) {
                 String redirectUrl = viewResolver.getRedirectUrl(viewName);
