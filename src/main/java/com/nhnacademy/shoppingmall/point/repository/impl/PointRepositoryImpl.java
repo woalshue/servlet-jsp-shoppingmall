@@ -93,6 +93,6 @@ public class PointRepositoryImpl implements PointRepository {
         }
 
         // Page 객체에 담아서 리턴 (리스트, 전체 개수)
-        return new Page<>(pointHistories, totalCount);
+        return new Page<>(pointHistories, totalCount, page, pageSize);
     }
 }

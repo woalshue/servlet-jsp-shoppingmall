@@ -9,7 +9,7 @@ import java.util.List;
 public interface OrderService {
 
     // '어떤 상품을 샀는지' 까지 포함
-    public int saveOrder(String userId, String deliveryAddress, List<OrderItem> items);
+    int saveOrder(String userId, String deliveryAddress, List<OrderItem> items);
 
     void updateStatus(int orderId, Order.Status status);
 
@@ -28,4 +28,5 @@ public interface OrderService {
     // is_deleted: 1 (회원 탈퇴한 유저)
     Page<Order> getDeletedUserOrders(int page, int pageSize);
 
+    List<OrderItem> getOrderItems(int orderId);
 }

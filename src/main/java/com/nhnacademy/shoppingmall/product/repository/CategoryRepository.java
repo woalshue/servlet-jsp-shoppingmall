@@ -2,7 +2,6 @@ package com.nhnacademy.shoppingmall.product.repository;
 
 import com.nhnacademy.shoppingmall.product.domain.Category;
 
-import java.sql.Connection;
 import java.util.List;
 import java.util.Optional;
 

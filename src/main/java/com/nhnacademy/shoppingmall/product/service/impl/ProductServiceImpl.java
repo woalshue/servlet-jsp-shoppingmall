@@ -1,9 +1,6 @@
 package com.nhnacademy.shoppingmall.product.service.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Inject;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Service;
-import com.nhnacademy.shoppingmall.dto.DtoSet;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductConst;

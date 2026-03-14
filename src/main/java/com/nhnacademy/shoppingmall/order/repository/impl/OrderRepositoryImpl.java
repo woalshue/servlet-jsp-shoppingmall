@@ -151,7 +151,7 @@ public class OrderRepositoryImpl implements OrderRepository {
             throw new OrderTableException("Error is occurred by finding all order where deleted users's: ", e);
         }
 
-        return new Page<>(orders, totalCount);
+        return new Page<>(orders, totalCount, page, pageSize);
     }
 
     // 페이징 계산을 위한 전체 개수 조회
@@ -205,7 +205,7 @@ public class OrderRepositoryImpl implements OrderRepository {
             throw new OrderTableException("Error is occurred by finding Orders by user_id", e);
         }
 
-        return new Page<>(orders, totalCount);
+        return new Page<>(orders, totalCount, page, pageSize);
     }
 
     // 페이징 계산을 위한 전체 개수 조회

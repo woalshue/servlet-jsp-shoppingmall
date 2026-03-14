@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.product.repository;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ProductRepository {
@@ -25,4 +26,6 @@ public interface ProductRepository {
     int delete(int productId);
 
     int findStockByProductId(int productId);
+
+    List<Product> findAllProduct();
 }

@@ -157,7 +157,7 @@ public class ProductRepositoryImpl implements ProductRepository {
             throw new ProductTableException("Error is occurred by findByProductName", e);
         }
 
-        return new Page<>(products, totalCount);
+        return new Page<>(products, totalCount, page, pageSize);
     }
 
     @Override
@@ -274,5 +274,37 @@ public class ProductRepositoryImpl implements ProductRepository {
         }
 
         return 0;
+    }
+
+    @Override
+    public List<Product> findAllProduct() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from products";
+
+        List<Product> products = new ArrayList<>();
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getString("description"),
+                            rs.getInt("price"),
+                            rs.getString("thumbnail"),
+                            rs.getInt("stock"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getString("vendor")
+                    );
+
+                    products.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by find all product list(not page): ", e);
+        }
+        return products;
     }
 }

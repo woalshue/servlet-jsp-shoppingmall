@@ -195,4 +195,17 @@ public class OrderServiceImpl implements OrderService {
         return orderRepository.findAllByDeletedUser(page, pageSize);
     }
 
+    @Override
+    public List<OrderItem> getOrderItems(int orderId) {
+        if (orderId <= 0) {
+            throw new OrderInvalidException("orderId cannot be negative or zero");
+        }
+
+        // Optional
+        this.orderRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("invalid orderId"));
+
+       return this.orderItemRepository.findAllByOrderId(orderId);
+    }
+
 }

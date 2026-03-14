@@ -105,7 +105,7 @@ public class OrderItemRepositoryImpl implements OrderItemRepository {
             throw new OrderItemTableException("Error is occurred by find all order items: ", e);
         }
 
-        return new Page<>(orderItems, totalCount);
+        return new Page<>(orderItems, totalCount, page, pageSize);
     }
 
     private OrderItem mapToOrderItem(ResultSet rs) throws SQLException {
