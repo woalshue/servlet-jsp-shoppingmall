@@ -110,7 +110,8 @@ public class ApplicationListener implements ServletContextListener {
                         User.Auth.ROLE_ADMIN,
                         1000000,
                         LocalDateTime.now(),
-                        null
+                        null,
+                        false
                 ));
                 log.debug("admin 계정 등록");
             }
@@ -126,7 +127,8 @@ public class ApplicationListener implements ServletContextListener {
                         User.Auth.ROLE_USER,
                         1000000,
                         LocalDateTime.now(),
-                        null
+                        null,
+                        false
                 ));
                 log.debug("user 계정 등록");
             }

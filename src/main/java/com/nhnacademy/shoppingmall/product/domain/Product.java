@@ -16,5 +16,37 @@ public record Product(
     public Product(String productName, String description, int price, String thumbnail, int stock, String vendor) {
         this(0, productName, description, price, thumbnail, stock, LocalDateTime.now(), vendor);
     }
+
+    public int getProductId() {
+        return productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public String getThumbnail() {
+        return thumbnail;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public String getVendor() {
+        return vendor;
+    }
 }
 

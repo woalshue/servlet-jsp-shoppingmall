@@ -12,6 +12,8 @@ public interface ProductService {
     // 상품 등록 (상품정보 + 카테고리 연결 + 상세 이미지)
     int saveProduct(Product product, List<Integer> categoryIds, List<String> imageUrls);
 
+    int saveCategory(String name);
+
     // 상품 수정 (상품정보 수정 + 기존 카테고리/이미지 삭제 후 재등록)
     void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls);
 
@@ -37,4 +39,9 @@ public interface ProductService {
 
     List<Product> getProductList();
 
+    long totalCount();
+
+    List<Category> getCategories();
+
+    int deleteCategory(int categoryId);
 }

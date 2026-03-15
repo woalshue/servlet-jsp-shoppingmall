@@ -9,7 +9,9 @@ import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.order.exception.OrderInvalidException;
 import com.nhnacademy.shoppingmall.order.service.OrderService;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
+import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
+import com.nhnacademy.shoppingmall.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -28,7 +30,7 @@ public class OrderController implements BaseController {
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
 
         // JSP 에서 가져옴
-        String deliveryAddressParam = req.getParameter("deliverAddress");
+        String deliveryAddressParam = req.getParameter("deliveryAddress");
 
         if (Objects.isNull(deliveryAddressParam) || deliveryAddressParam.isBlank()) {
             throw new OrderInvalidException("deliveryAddress cannot be null or blank");
@@ -40,6 +42,7 @@ public class OrderController implements BaseController {
         // 서비스 가져옴
         OrderService orderService = (OrderService) req.getServletContext().getAttribute(ApplicationConst.ORDER_SERVICE);
         CartService cartService = (CartService) req.getServletContext().getAttribute(ApplicationConst.CART_SERVICE);
+        UserService userService = (UserService) req.getServletContext().getAttribute(ApplicationConst.USER_SERVICE);
 
         // 장바구니 아이템 조회
         CartResponse cartResponse = cartService.getCartItems(userSession.getUserId());

@@ -21,6 +21,7 @@ public class User {
     private Auth userAuth;
     private int userPoint;
     private final LocalDateTime createdAt;
+    private final boolean isDeleted;
 
     @Setter
     private LocalDateTime latestLoginAt;
@@ -35,6 +36,7 @@ public class User {
         this.userPoint = userPoint;
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
         this.latestLoginAt = latestLoginAt;
+        this.isDeleted = isDeleted;
     }
 
     public void setUserName(String userName) {

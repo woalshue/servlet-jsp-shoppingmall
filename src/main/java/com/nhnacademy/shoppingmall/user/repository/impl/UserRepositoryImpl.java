@@ -1,6 +1,6 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.exception.UserTableException;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.user.domain.User;
@@ -28,6 +28,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and user_password = ? and is_deleted = 0;";  // 비밀번호 해쉬(Bcrypt)
 
@@ -51,9 +52,12 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findById(String userId) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and is_deleted = 0;";
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at, is_deleted from users where user_id = ? and is_deleted = 0;";
+
         log.debug("sql:{}", sql);
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -71,8 +75,12 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int save(User user) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "insert into users(user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at) values (?, ?, ?, ?, ?, ?, ?, ?);";
+
+        log.debug("sql:{}", sql);
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, user.getUserId());
             ps.setString(2, user.getUserName());
@@ -82,7 +90,9 @@ public class UserRepositoryImpl implements UserRepository {
             ps.setInt(6, user.getUserPoint());
             ps.setTimestamp(7, Timestamp.valueOf(user.getCreatedAt()));
             ps.setTimestamp(8, user.getLatestLoginAt() != null ? Timestamp.valueOf(user.getLatestLoginAt()) : null);
+
             return ps.executeUpdate();
+
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
@@ -92,12 +102,17 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int deleteByUserId(String userId) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set is_deleted = 1, user_id = 'deleted_' + ? + '_' + ?  where user_id = ?";
+        String sql = "update users set is_deleted = 1, user_id = concat('deleted_', ?, '_', ?)  where user_id = ?";
+
+        log.debug("sql:{}", sql);
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
-            ps.setString(2, userId);
-            ps.setTimestamp(3, Timestamp.valueOf(LocalDateTime.now()));
+            ps.setString(2, deletedAt);
+            ps.setString(3, userId);
+
             return ps.executeUpdate();
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
@@ -108,8 +123,12 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int update(User user) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "update users set user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? where user_id = ? and is_deleted = 0;";
+
+        log.debug("sql:{}", sql);
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, user.getUserName());
             ps.setString(2, user.getUserPassword());
@@ -118,6 +137,7 @@ public class UserRepositoryImpl implements UserRepository {
             ps.setInt(5, user.getUserPoint());
             ps.setString(6, user.getUserId());
             return ps.executeUpdate();
+
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
@@ -127,12 +147,15 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set latest_login_at = ? where user_id = ? and is_deleted = 0;";
+        String sql = "update users set latest_login_at = ? where user_id = ? and is_deleted = 0";
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setTimestamp(1, Timestamp.valueOf(latestLoginAt));
             ps.setString(2, userId);
             return ps.executeUpdate();
+
         } catch (SQLException e) {
             DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
@@ -142,8 +165,10 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int countByUserId(String userId) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select count(*) from users where user_id = ? and is_deleted = 0;";
+        String sql = "select count(*) from users where user_id = ? and is_deleted = 0";
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -161,6 +186,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public int updateUserPoint(String userId, int point) {
+
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "update users set user_point = user_point + ? where user_id = ? AND users.user_point + ? >= 0 AND is_deleted = 0;";
 
@@ -177,7 +203,143 @@ public class UserRepositoryImpl implements UserRepository {
         }
     }
 
+    // active 유저 전체 카운트
+    @Override
+    public long totalCount() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from users where is_deleted = 0";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by count alive users: ", e);
+        }
+
+        return 0l;
+    }
+
+    // 소프트삭제 되었든 안 되었든 다 가져오는 거
+    @Override
+    public Page<User> findAllUsers(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from users limit ? offset ?";
+        String countSql = "select count(*) from users";
+
+        List<User> users = new ArrayList<>();
+        long totalCount = 0;
+
+        try {
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try (ResultSet rsCount = psCount.executeQuery()) {
+                    if(rsCount.next()) {
+                        totalCount = rsCount.getLong(1);
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while(rs.next()) {
+                        users.add(mapToUser(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by finding all users", e);
+        }
+
+        return new Page<>(users, totalCount, page, pageSize);
+    }
+
+
+    @Override
+    public Page<User> findAllUsersActive(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from users where is_deleted = 0 limit ? offset ?";
+        String countSql = "select count(*) from users where is_deleted = 0";
+
+        List<User> users = new ArrayList<>();
+        long totalcount = 0;
+
+        try {
+            try(PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try(ResultSet rsCount = psCount.executeQuery()){
+                    if (rsCount.next()) {
+                        totalcount = rsCount.getLong(1);
+                    }
+                }
+            }
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+                try(ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(mapToUser(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by finding Active users", e);
+        }
+        return new Page<>(users, totalcount, page, pageSize);
+    }
+
+    @Override
+    public Page<User> findAllUsersDeleted(int page, int pageSize) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from users where is_deleted = 1 limit ? offset ?";
+        String countSql = "select count(*) from users where is_deleted = 1";
+
+        List<User> users = new ArrayList<>();
+        long totalcount = 0;
+
+        try {
+            try(PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try(ResultSet rsCount = psCount.executeQuery()){
+                    if (rsCount.next()) {
+                        totalcount = rsCount.getLong(1);
+                    }
+                }
+            }
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+                try(ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(mapToUser(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by finding Active users", e);
+        }
+        return new Page<>(users, totalcount, page, pageSize);
+    }
+
+
     private User mapToUser(ResultSet rs) throws SQLException {
+
         return new User(
                 rs.getString("user_id"),
                 rs.getString("user_name"),
@@ -189,5 +351,5 @@ public class UserRepositoryImpl implements UserRepository {
                 Optional.ofNullable(rs.getTimestamp("latest_login_at")).map(Timestamp::toLocalDateTime).orElse(null)
         );
     }
-}
 
+}

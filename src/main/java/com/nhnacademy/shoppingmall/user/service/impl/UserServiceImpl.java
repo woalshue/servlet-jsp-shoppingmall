@@ -2,6 +2,8 @@ package com.nhnacademy.shoppingmall.user.service.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.annotation.Inject;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.Service;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -20,7 +22,7 @@ import java.util.Objects;
  */
 
 public class UserServiceImpl implements UserService {
-    @Inject
+
     private final UserRepository userRepository;
 
     public UserServiceImpl(UserRepository userRepository) {
@@ -74,6 +76,44 @@ public class UserServiceImpl implements UserService {
             throw new IllegalStateException("userId cannot be null and blank");
         }
         userRepository.updateUserPoint(userId, point);
+    }
+
+    @Override
+    public long totalCount() {
+        return userRepository.totalCount();
+    }
+
+    @Override
+    public Page<User> findAllUsers(int page, int pageSize) {
+        if (page <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        if (pageSize <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        return userRepository.findAllUsers(page, pageSize);
+    }
+
+    @Override
+    public Page<User> findAllUsersActive(int page, int pageSize) {
+        if (page <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        if (pageSize <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        return userRepository.findAllUsersActive(page, pageSize);
+    }
+
+    @Override
+    public Page<User> findAllUsersDeleted(int page, int pageSize) {
+        if (page <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        if (pageSize <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+        return userRepository.findAllUsersDeleted(page, pageSize);
     }
 
 

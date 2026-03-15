@@ -29,4 +29,14 @@ public interface OrderService {
     Page<Order> getDeletedUserOrders(int page, int pageSize);
 
     List<OrderItem> getOrderItems(int orderId);
+
+    long totalCount();
+
+    long confirmedTotalCount();
+
+    long shippingTotalCount();
+
+    long deliveredTotalCount();
+
+    long cancelledTotalCount();
 }

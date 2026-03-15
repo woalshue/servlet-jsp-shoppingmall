@@ -28,4 +28,5 @@ public interface ProductRepository {
     int findStockByProductId(int productId);
 
     List<Product> findAllProduct();
+
 }

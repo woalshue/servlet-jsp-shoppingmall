@@ -79,9 +79,6 @@ public class Order {
         if (Objects.isNull(createdAt)) {
             throw new OrderInvalidException("createdAt cannot be null");
         }
-        if (Objects.isNull(status)) {
-            throw new OrderInvalidException("status cannot be null");
-        }
         if (Objects.isNull(deliveryAddress) || deliveryAddress.isBlank()) {
             throw new OrderInvalidException("deliveryAddress cannot be null or blank");
         }

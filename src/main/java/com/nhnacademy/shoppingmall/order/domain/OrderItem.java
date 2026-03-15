@@ -36,9 +36,6 @@ public class OrderItem {
         if (productId <= 0) {
             throw new OrderItemInvalidException("productId cannot be negative or zero");
         }
-        if (orderId <= 0) {
-            throw new OrderItemInvalidException("orderId cannot be negative or zero");
-        }
         if (quantity <= 0) {
             throw new OrderItemInvalidException("quantity cannot be negative or zero");
         }

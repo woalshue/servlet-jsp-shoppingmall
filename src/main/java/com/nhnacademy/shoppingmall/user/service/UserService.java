@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.user.service;
 
+import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
 
 public interface UserService {
@@ -16,4 +17,11 @@ public interface UserService {
 
     void updatePoint(String userId, int point);
 
+    long totalCount();
+
+    Page<User> findAllUsers(int page, int pageSize);
+
+    Page<User> findAllUsersActive(int page, int pageSize);
+
+    Page<User> findAllUsersDeleted(int page, int pageSize);
 }

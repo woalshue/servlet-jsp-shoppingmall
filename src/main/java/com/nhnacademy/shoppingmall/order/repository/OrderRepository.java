@@ -27,8 +27,18 @@ public interface OrderRepository {
 
     // 페이징 계산을 위한 전체 개수 조회
     long totalCountByUserId(String userId);
-    long totalCount();
 
     // 주문 상태 변경 (CONOFIRMED -> CANCELLED 이런 식으로)
     int updateStatus(int orderId, Order.Status status);
+
+    long totalCount();
+
+    long confirmedTotalCount();
+
+    long shippingTotalCount();
+
+    long deliveredTotalCount();
+
+    long cancelledTotalCount();
+
 }

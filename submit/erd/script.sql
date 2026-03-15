@@ -306,3 +306,17 @@ insert into nhn_academy_46.point_policy (point_rate) values (10);
 
 select * from point_policy;
 
+select * from users;
+
+select * from point_policy;
+
+ALTER TABLE nhn_academy_46.products
+    MODIFY COLUMN thumbnail VARCHAR(500);
+
+
+ALTER TABLE nhn_academy_46.product_images
+    MODIFY COLUMN image_url VARCHAR(500);
+
+select * from point_histories;
+
+select * from users;

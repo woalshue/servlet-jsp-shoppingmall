@@ -38,7 +38,8 @@ public class SignupPostController implements BaseController {
                 User.Auth.ROLE_USER,
                 0,
                 LocalDateTime.now(),
-                null);
+                null,
+                false);
 
         this.userService.saveUser(user);
 

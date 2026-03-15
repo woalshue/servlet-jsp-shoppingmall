@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CategoryRepository {
-    int save(Category category);
+
+    int save(String name);
 
     Optional<Category> findById(int categoryId);
 
@@ -17,4 +18,6 @@ public interface CategoryRepository {
     int deleteById(int categoryId);
 
     int countById(int categoryId);
+
+    List<Category> getCategories();
 }

@@ -50,4 +50,22 @@ public record PointHistory(long pointHistoryId,
     public PointHistory(String userId, Integer orderId, int point, String description) {
         this(0, userId, orderId, point, description, LocalDateTime.now());
     }
+    public long getPointHistoryId() {
+        return pointHistoryId;
+    }
+    public String getUserId() {
+        return userId;
+    }
+    public Integer getOrderId() {
+        return orderId;
+    }
+    public int getPoint() {
+        return point;
+    }
+    public String getDescription() {
+        return description;
+    }
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

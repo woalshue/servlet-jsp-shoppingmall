@@ -6,6 +6,7 @@ import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductConst;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
 import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryInvalidException;
+import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryNotFoundException;
 import com.nhnacademy.shoppingmall.product.exception.imageexception.ProductImageInvalidException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
@@ -66,7 +67,7 @@ public class ProductServiceImpl implements ProductService {
         if (Objects.nonNull(imageUrls)) {
             for (String imageUrl : imageUrls) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
-                    throw new ProductImageInvalidException("imageUrl cannot be null or blank");
+                    imageUrl = ProductConst.NO_IMAGE;
                 }
                 this.productImageRepository.save(productId, imageUrl);
             }
@@ -75,6 +76,14 @@ public class ProductServiceImpl implements ProductService {
         }
 
         return productId;
+    }
+
+    @Override
+    public int saveCategory(String name) {
+        if (Objects.isNull(name) || name.isBlank()) {
+            throw new CategoryInvalidException("name cannot be null or blank");
+        }
+        return categoryRepository.save(name);
     }
 
     // 상품 수정 (삭제 후 재등록)
@@ -105,7 +114,7 @@ public class ProductServiceImpl implements ProductService {
         if (Objects.nonNull(imageUrls)) {
             for (String imageUrl : imageUrls) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
-                    throw new ProductImageInvalidException("imageUrl cannot be null or blank");
+                    imageUrl = ProductConst.NO_IMAGE;
                 }
                 this.productImageRepository.save(product.productId(), imageUrl);
             }
@@ -189,5 +198,28 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<Product> getProductList() {
         return productRepository.findAllProduct();
+    }
+
+    @Override
+    public long totalCount() {
+        return productRepository.totalCount();
+    }
+
+    @Override
+    public List<Category> getCategories() {
+        return categoryRepository.getCategories();
+    }
+
+    @Override
+    public int deleteCategory(int categoryId) {
+        if (categoryId <= 0) {
+            throw new CategoryInvalidException("categoryId cannot be negative or zero");
+        }
+
+        // 파라미터 검증
+        categoryRepository.findById(categoryId).orElseThrow(
+                () -> new CategoryNotFoundException("category not found"));
+
+        return categoryRepository.deleteById(categoryId);
     }
 }

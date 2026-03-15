@@ -22,7 +22,7 @@ public class Page<T> {
         this.pageSize = pageSize;
     }
 
-    public int getPageTotal() {
+    public int getTotalPage() {
         return (int) Math.ceil((double) totalCount / pageSize);
     }
 }

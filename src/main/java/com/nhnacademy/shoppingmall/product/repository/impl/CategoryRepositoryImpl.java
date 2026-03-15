@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.product.repository.impl;
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
 import com.nhnacademy.shoppingmall.product.domain.Category;
+import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryTableException;
 import com.nhnacademy.shoppingmall.product.repository.CategoryRepository;
 import lombok.extern.slf4j.Slf4j;

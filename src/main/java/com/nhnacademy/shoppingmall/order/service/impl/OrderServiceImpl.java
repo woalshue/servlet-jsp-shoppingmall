@@ -208,4 +208,29 @@ public class OrderServiceImpl implements OrderService {
        return this.orderItemRepository.findAllByOrderId(orderId);
     }
 
+    @Override
+    public long totalCount() {
+        return orderRepository.totalCount();
+    }
+
+    @Override
+    public long confirmedTotalCount() {
+        return orderRepository.confirmedTotalCount();
+    }
+
+    @Override
+    public long shippingTotalCount() {
+        return orderRepository.shippingTotalCount();
+    }
+
+    @Override
+    public long deliveredTotalCount() {
+        return orderRepository.deliveredTotalCount();
+    }
+
+    @Override
+    public long cancelledTotalCount() {
+        return orderRepository.cancelledTotalCount();
+    }
+
 }
