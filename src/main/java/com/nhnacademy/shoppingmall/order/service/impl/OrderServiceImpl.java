@@ -103,7 +103,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public void updateStatus(int orderId, Order.Status status) {
+    public int updateStatus(int orderId, Order.Status status) {
         if (orderId <= 0) {
             throw new OrderInvalidException("orderId cannot be negative or zero");
         }
@@ -135,7 +135,7 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        this.orderRepository.updateStatus(orderId, status);
+        return this.orderRepository.updateStatus(orderId, status);
     }
 
     @Override
@@ -171,7 +171,6 @@ public class OrderServiceImpl implements OrderService {
         }
         return orderRepository.findAllIncludingDeleteUser(page, pageSize);
     }
-
 
     @Override
     public Page<Order> getActiveUserOrders(int page, int pageSize) {

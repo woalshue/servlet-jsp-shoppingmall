@@ -288,4 +288,91 @@ public class OrderRepositoryImpl implements OrderRepository {
                 rs.getString("delivery_address")
         );
     }
+
+    @Override
+    public long confirmedTotalCount() {
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders where status = 'CONFIRMED'";
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            try(ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by confirmedTotalCount: ", e);
+        }
+
+        return 0l;
+
+    }
+
+    @Override
+    public long shippingTotalCount() {
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders where status = 'SHIPPING'";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by shippingTotalCount: ", e);
+        }
+
+        return 0l;
+    }
+
+    @Override
+    public long deliveredTotalCount() {
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders where status = 'DELIVERED'";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by deliveredTotalCount: ", e);
+        }
+
+        return 0l;
+    }
+
+    @Override
+    public long cancelledTotalCount() {
+
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select count(*) from orders where status = 'CANCELLED'";
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    return rs.getLong(1);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by cancelledTotalCount: ", e);
+        }
+
+        return 0l;
+    }
+
 }

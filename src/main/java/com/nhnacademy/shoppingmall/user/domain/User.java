@@ -27,7 +27,7 @@ public class User {
     private LocalDateTime latestLoginAt;
 
     @SuppressWarnings("java:S107")
-    public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt) {
+    public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt, boolean isDeleted) {
         this.userId = Objects.requireNonNull(userId, "userId cannot be null");
         this.userName = Objects.requireNonNull(userName, "userName cannot be null");
         this.userPassword = Objects.requireNonNull(userPassword, "userPassword cannot be null");

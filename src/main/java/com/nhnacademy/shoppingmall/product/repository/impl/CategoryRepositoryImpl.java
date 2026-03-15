@@ -19,11 +19,11 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     @Override
-    public int save(Category category) {
+    public int save(String name) {
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "insert into categories (name) values (?)";
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, category.name());
+            ps.setString(1, name);
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -133,5 +133,30 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             throw new CategoryTableException("Error is occurred by counting with category id: ", e);
         }
         return 0;
+    }
+
+    @Override
+    public List<Category> getCategories() {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from categories where is_deleted = 0";
+
+        List<Category> categoryList = new ArrayList<>();
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            try(ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    categoryList.add(new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("name")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new CategoryTableException("Error is occurred by getCategories: ", e);
+        }
+
+        return categoryList;
     }
 }

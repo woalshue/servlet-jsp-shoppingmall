@@ -67,6 +67,15 @@ public class OrderController implements BaseController {
         // 주문 성공 후 장바구니 비우기
         cartService.clearCart(userSession.getUserId());
 
+        User updatedUser = userService.getUser(userSession.getUserId());
+        UserSession updatedUserSession = UserSession.builder()
+                .userId(updatedUser.getUserId())
+                .userName(updatedUser.getUserName())
+                .userAuth(updatedUser.getUserAuth())
+                .userPoint(updatedUser.getUserPoint())
+                .build();
+        session.setAttribute(SessionConst.LOGIN_USER, updatedUserSession);
+
         log.debug("User {} ordered successfully - orderId = {}", userSession.getUserId(), orderId);
 
         return "redirect:/order/order_detail.do?orderId=%s".formatted(orderId);

@@ -14,11 +14,11 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
-//todo#4-1 회원조회
-// todo#4-2 회원등록
-//todo#4-3 회원수정
-//todo#4-4 회원삭제
-//todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
+ * //todo#4-1 회원조회
+ * // todo#4-2 회원등록
+ * //todo#4-3 회원수정
+ * //todo#4-4 회원삭제
+ * //todo#4-5 로그인 구현, userId, userPassword로 일치하는 회원 조회
  */
 
 public class UserServiceImpl implements UserService {
@@ -30,7 +30,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User getUser(String userId){
+    public User getUser(String userId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new IllegalArgumentException("userId cannot be null or blank");
         }
@@ -115,7 +115,6 @@ public class UserServiceImpl implements UserService {
         }
         return userRepository.findAllUsersDeleted(page, pageSize);
     }
-
 
     @Override
     public User doLogin(String userId, String userPassword) {

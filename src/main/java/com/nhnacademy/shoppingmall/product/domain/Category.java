@@ -10,4 +10,12 @@ public record Category(int categoryId, String name) {
             throw new CategoryInvalidException("name cannot be null or blank");
         }
     }
+
+    public int getCategoryId() {
+        return this.categoryId;
+    }
+
+    public String getName() {
+        return this.name;
+    }
 }

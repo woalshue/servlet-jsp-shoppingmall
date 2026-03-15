@@ -7,18 +7,22 @@ import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.xml.transform.Result;
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
-//todo#3-1 회원의 아이디와 비밀번호를 이용해서 조회하는 코드 입니다.(로그인) 해당 코드는 SQL Injection이 발생합니다. SQL Injection이 발생하지 않도록 수정하세요.
-//todo#3-2 회원조회
-//todo#3-3 회원등록, executeUpdate()을 반환합니다.
-//todo#3-4 회원삭제, executeUpdate()을 반환합니다.
-//todo#3-5 회원수정, executeUpdate()을 반환합니다.
-//todo#3-6, 마지막 로그인 시간 업데이트, executeUpdate()을 반환합니다.
-//todo#3-7 userId와 일치하는 회원의 count를 반환합니다.
+ * //todo#3-1 회원의 아이디와 비밀번호를 이용해서 조회하는 코드 입니다.(로그인) 해당 코드는 SQL Injection이 발생합니다. SQL Injection이 발생하지 않도록 수정하세요.
+ * //todo#3-2 회원조회
+ * //todo#3-3 회원등록, executeUpdate()을 반환합니다.
+ * //todo#3-4 회원삭제, executeUpdate()을 반환합니다.
+ * //todo#3-5 회원수정, executeUpdate()을 반환합니다.
+ * //todo#3-6, 마지막 로그인 시간 업데이트, executeUpdate()을 반환합니다.
+ * //todo#3-7 userId와 일치하는 회원의 count를 반환합니다.
  */
 
 @Slf4j
@@ -30,7 +34,7 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
 
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at from users where user_id = ? and user_password = ? and is_deleted = 0;";  // 비밀번호 해쉬(Bcrypt)
+        String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at, is_deleted from users where user_id = ? and user_password = ? and is_deleted = 0;";  // 비밀번호 해쉬(Bcrypt)
 
         log.debug("sql:{}", sql);
 
@@ -109,6 +113,7 @@ public class UserRepositoryImpl implements UserRepository {
         log.debug("sql:{}", sql);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            String deletedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             ps.setString(1, userId);
             ps.setString(2, deletedAt);
             ps.setString(3, userId);
@@ -190,7 +195,7 @@ public class UserRepositoryImpl implements UserRepository {
         Connection connection = DbConnectionThreadLocal.getConnection();
         String sql = "update users set user_point = user_point + ? where user_id = ? AND users.user_point + ? >= 0 AND is_deleted = 0;";
 
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, point);
             ps.setString(2, userId);
             ps.setInt(3, point);
@@ -348,7 +353,8 @@ public class UserRepositoryImpl implements UserRepository {
                 User.Auth.valueOf(rs.getString("user_auth")),
                 rs.getInt("user_point"),
                 Optional.ofNullable(rs.getTimestamp("created_at")).map(Timestamp::toLocalDateTime).orElse(null),
-                Optional.ofNullable(rs.getTimestamp("latest_login_at")).map(Timestamp::toLocalDateTime).orElse(null)
+                Optional.ofNullable(rs.getTimestamp("latest_login_at")).map(Timestamp::toLocalDateTime).orElse(null),
+                rs.getBoolean("is_deleted")
         );
     }
 

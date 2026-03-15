@@ -11,7 +11,7 @@ public interface OrderService {
     // '어떤 상품을 샀는지' 까지 포함
     int saveOrder(String userId, String deliveryAddress, List<OrderItem> items);
 
-    void updateStatus(int orderId, Order.Status status);
+    int updateStatus(int orderId, Order.Status status);
 
     // 주문 한건
     Order getOrder(int orderId);
