@@ -11,6 +11,8 @@ public interface UserService {
 
     void updateUser(User user);
 
+    void editUser(String userId, String userName, String userPassword);
+
     void deleteUser(String userId);
 
     User doLogin(String userId, String userPassword);

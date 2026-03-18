@@ -1,10 +1,9 @@
 package com.nhnacademy.shoppingmall.user.service.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Inject;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Service;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.user.exception.UserAlreadyExistsException;
+import com.nhnacademy.shoppingmall.user.exception.UserInvalidException;
 import com.nhnacademy.shoppingmall.user.exception.UserNotFoundException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import com.nhnacademy.shoppingmall.user.domain.User;
@@ -57,6 +56,30 @@ public class UserServiceImpl implements UserService {
             throw new UserNotFoundException("user doesn't exist");
         }
         userRepository.update(user);
+    }
+
+    @Override
+    public void editUser(String userId, String userName, String userPassword) {
+        if (Objects.isNull(userPassword) || userPassword.isBlank()) {
+
+            if (Objects.isNull(userId) || userId.isBlank()) {
+                throw new IllegalArgumentException("userId cannot be null or blank");
+            }
+            if (Objects.isNull(userName) || userName.isBlank()) {
+                throw new UserInvalidException("userName cannot be null or blank");
+            }
+
+            String originPassword = userRepository
+                    .findById(userId)
+                    .orElseThrow(() -> new UserNotFoundException("user not found: %s".formatted(userId)))
+                    .getUserPassword();
+
+            userRepository.updateUser(userId, userName, originPassword);
+
+        } else {
+
+            userRepository.updateUser(userId, userName, userPassword);
+        }
     }
 
     @Override

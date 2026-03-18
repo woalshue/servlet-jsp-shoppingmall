@@ -1,4 +1,4 @@
-package com.nhnacademy.shoppingmall.controller.admin;
+package com.nhnacademy.shoppingmall.controller.admin.product;
 
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
@@ -36,11 +36,13 @@ public class AdminProductEditController implements BaseController {
 
         Product product = productService.getProduct(productId);
         List<Category> categoryList = productService.getCategories();
+        List<Category> productCategoryList = productService.getProductCategories(productId);
         List<ProductImage> productImageList = productService.getProductImageList(productId);
 
         req.setAttribute("product", product);
         req.setAttribute("categoryList", categoryList);
         req.setAttribute("productImageList", productImageList);
+        req.setAttribute("productCategoryList", productCategoryList); // 재민 추가함
 
         return "admin/product/product_edit";
     }

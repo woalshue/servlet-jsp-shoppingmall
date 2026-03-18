@@ -302,6 +302,12 @@ create table `nhn_academy_46`.`point_policy` (
     COLLATE = utf8mb4_0900_ai_ci
     COMMENT = '포인트 정책';
 
+ALTER TABLE nhn_academy_46.product_categories
+    DROP INDEX product_id_UNIQUE;
+
+ALTER TABLE nhn_academy_46.product_categories
+    ADD UNIQUE KEY unique_product_category (product_id, category_id);
+
 insert into nhn_academy_46.point_policy (point_rate) values (10);
 
 select * from point_policy;
@@ -320,3 +326,19 @@ ALTER TABLE nhn_academy_46.product_images
 select * from point_histories;
 
 select * from users;
+
+select * from product_images;
+
+delete from categories where category_id = 2;
+
+select * from products;
+
+select * from product_categories;
+
+select * from categories;
+
+delete from product_categories where category_id = 2;
+
+ALTER TABLE nhn_academy_46.product_categories
+    DROP INDEX category_id_UNIQUE;
+

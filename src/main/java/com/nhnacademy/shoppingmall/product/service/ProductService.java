@@ -44,4 +44,6 @@ public interface ProductService {
     List<Category> getCategories();
 
     int deleteCategory(int categoryId);
+
+    List<Product> searchProductsByKeyword(String keyword);
 }

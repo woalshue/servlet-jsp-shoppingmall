@@ -1,7 +1,6 @@
 package com.nhnacademy.shoppingmall.product.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.exception.productCategoryException.ProductCategoryTableException;
 import com.nhnacademy.shoppingmall.product.repository.ProductCategoryRepository;

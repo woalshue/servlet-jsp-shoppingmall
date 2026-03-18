@@ -38,20 +38,34 @@
             <label class="form-label">공급업체 *</label>
             <input type="text" name="vendor" class="form-control" value="${product.vendor}" required>
         </div>
+
         <div class="mb-3">
-            <label class="form-label">카테고리</label>
+            <label class="form-label">카테고리 * (최소 1개 선택)</label>
             <c:forEach var="category" items="${categoryList}">
                 <div class="form-check">
-                    <input type="checkbox" class="form-check-input"
-                           name="categoryIds" value="${category.categoryId}">
+                    <c:set var="isChecked" value="false"/>
+                    <c:forEach var="productCategory" items="${productCategoryList}">
+                        <c:if test="${productCategory.categoryId == category.categoryId}">
+                            <c:set var="isChecked" value="true"/>
+                        </c:if>
+                    </c:forEach>
+                    <input type="checkbox" class="form-check-input category-check"
+                           name="categoryIds" value="${category.categoryId}"
+                        ${isChecked ? 'checked' : ''}>
                     <label class="form-check-label">${category.name}</label>
                 </div>
             </c:forEach>
+            <div id="categoryError" class="text-danger mt-1" style="display:none;">
+                카테고리를 최소 1개 선택해주세요.
+            </div>
         </div>
+
         <div class="mb-3">
             <label class="form-label">이미지 URL</label>
             <c:forEach var="image" items="${productImageList}">
-                <input type="text" name="imageUrls" class="form-control mb-2" value="${image.imageUrl}">
+                <c:if test="${image.imageUrl != 'no-image'}">
+                    <input type="text" name="imageUrls" class="form-control mb-2" value="${image.imageUrl}">
+                </c:if>
             </c:forEach>
             <input type="text" name="imageUrls" class="form-control" placeholder="새 이미지 URL 추가">
         </div>

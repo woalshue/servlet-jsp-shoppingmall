@@ -7,7 +7,6 @@ import com.nhnacademy.shoppingmall.product.domain.ProductConst;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
 import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryInvalidException;
 import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryNotFoundException;
-import com.nhnacademy.shoppingmall.product.exception.imageexception.ProductImageInvalidException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.product.repository.CategoryRepository;
@@ -67,14 +66,15 @@ public class ProductServiceImpl implements ProductService {
         if (Objects.nonNull(imageUrls)) {
             for (String imageUrl : imageUrls) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
-                    imageUrl = ProductConst.NO_IMAGE;
+                    continue;
                 }
                 this.productImageRepository.save(productId, imageUrl);
             }
-        } else {
-            productImageRepository.save(productId, ProductConst.NO_IMAGE);
         }
 
+        if (imageUrls.stream().allMatch(url -> Objects.isNull(url) || url.isBlank())) {
+            productImageRepository.save(productId, ProductConst.NO_IMAGE);
+        }
         return productId;
     }
 
@@ -114,11 +114,13 @@ public class ProductServiceImpl implements ProductService {
         if (Objects.nonNull(imageUrls)) {
             for (String imageUrl : imageUrls) {
                 if (Objects.isNull(imageUrl) || imageUrl.isBlank()) {
-                    imageUrl = ProductConst.NO_IMAGE;
+                    continue;
                 }
                 this.productImageRepository.save(product.productId(), imageUrl);
             }
-        } else {
+        }
+
+        if (imageUrls.stream().allMatch(url -> Objects.isNull(url) || url.isBlank())) {
             productImageRepository.save(product.productId(), ProductConst.NO_IMAGE);
         }
     }
@@ -221,5 +223,13 @@ public class ProductServiceImpl implements ProductService {
                 () -> new CategoryNotFoundException("category not found"));
 
         return categoryRepository.deleteById(categoryId);
+    }
+
+    @Override
+    public List<Product> searchProductsByKeyword(String keyword) {
+        if (Objects.isNull(keyword) || keyword.isBlank()) {
+            throw new ProductInvalidException("keyword cannot be null OR blank");
+        }
+        return productRepository.findByProductName(keyword);
     }
 }

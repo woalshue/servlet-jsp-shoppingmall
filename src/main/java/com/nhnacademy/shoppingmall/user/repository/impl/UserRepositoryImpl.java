@@ -7,7 +7,6 @@ import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.xml.transform.Result;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -108,15 +107,13 @@ public class UserRepositoryImpl implements UserRepository {
     public int deleteByUserId(String userId) {
 
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "update users set is_deleted = 1, user_id = concat('deleted_', ?, '_', ?)  where user_id = ?";
+        String sql = "update users set is_deleted = 1 where user_id = ?";
 
         log.debug("sql:{}", sql);
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            String deletedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+
             ps.setString(1, userId);
-            ps.setString(2, deletedAt);
-            ps.setString(3, userId);
 
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -149,6 +146,26 @@ public class UserRepositoryImpl implements UserRepository {
             throw new UserTableException("Failed to update user", e);
         }
     }
+
+    @Override
+    public void updateUser(String userId, String userName, String userPassword) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "update users set user_name = ?, user_password = ? where user_id = ?";
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, userName);
+            ps.setString(2, userPassword);
+            ps.setString(3, userId);
+
+            ps.executeUpdate();
+
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e);
+            throw new UserTableException("Error is occurred by updating user: ", e);
+        }
+    }
+
 
     @Override
     public int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt) {

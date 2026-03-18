@@ -2,7 +2,6 @@ package com.nhnacademy.shoppingmall.product.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.Repository;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductTableException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
@@ -163,7 +162,7 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public Page<Product> findAll(int page, int pageSize) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select * from products where is_deleted = 0 order by created_at desc limit ?, ?";
+        String sql = "select * from products where is_deleted = 0 order by created_at asc limit ?, ?";
 
         List<Product> products = new ArrayList<>();
         long totalCount = totalCount();
@@ -279,11 +278,11 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public List<Product> findAllProduct() {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select * from products";
+        String sql = "select * from products where is_deleted = 0";
 
         List<Product> products = new ArrayList<>();
 
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Product product = new Product(
@@ -305,6 +304,41 @@ public class ProductRepositoryImpl implements ProductRepository {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by find all product list(not page): ", e);
         }
+        return products;
+    }
+
+    @Override
+    public List<Product> findByProductName(String keyword) {
+        Connection connection = DbConnectionThreadLocal.getConnection();
+        String sql = "select * from products where product_name like ? AND is_deleted = 0";
+
+        List<Product> products = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, "%" + keyword + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    Product product = new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getString("description"),
+                            rs.getInt("price"),
+                            rs.getString("thumbnail"),
+                            rs.getInt("stock"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            rs.getString("vendor")
+                    );
+
+                    products.add(product);
+                }
+            }
+        } catch (SQLException e) {
+            DbConnectionThreadLocal.setSqlError(true);
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by finding products by product name", e);
+        }
+
         return products;
     }
 }

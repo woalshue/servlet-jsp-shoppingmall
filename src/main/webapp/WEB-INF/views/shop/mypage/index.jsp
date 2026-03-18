@@ -14,8 +14,8 @@
 
     <div class="card mb-4">
         <div class="card-body">
-            <h5>${sessionScope.loginUser.userName}님 환영합니다!</h5>
-            <p>보유 포인트: <strong><fmt:formatNumber value="${sessionScope.loginUser.userPoint}" pattern="#,###"/>P</strong></p>
+            <h5><strong>${user.userName}</strong>님 환영합니다!</h5> <!-- sessionScope.loginUser 에서 변경했음 -->
+            <p>보유 포인트: <strong><fmt:formatNumber value="${user.userPoint}" pattern="#,###"/>P</strong></p> <!-- sessionScope.loginUser 에서 변경했음 -->
         </div>
     </div>
 
@@ -29,5 +29,31 @@
         <div class="col-md-4">
             <a href="/mypage/address.do" class="btn btn-outline-secondary w-100 py-3">주소 관리</a>
         </div>
+        <div class="col-md-3">
+            <a href="/mypage/edit.do" class="btn btn-outline-warning w-100 py-3">회원정보 수정</a>
+        </div>
     </div>
+    <c:if test="${not empty recentProductList}">
+        <div class="mt-5">
+            <h5 class="mb-3">최근 본 상품</h5>
+            <div class="row row-cols-2 row-cols-md-5 g-2">
+                <c:forEach var="recent" items="${recentProductList}">
+                    <div class="col">
+                        <a href="/product.do?productId=${recent.productId}" class="text-decoration-none">
+                            <div class="card shadow-sm h-100">
+                                <img src="${empty recent.thumbnail ? '/resources/no-image.png' : recent.thumbnail}"
+                                     class="card-img-top" style="height: 100px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <p class="card-text small text-truncate mb-0">${recent.productName}</p>
+                                    <small class="text-primary">
+                                        <fmt:formatNumber value="${recent.price}" pattern="#,###"/>P
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </c:forEach>
+            </div>
+        </div>
+    </c:if>
 </div>

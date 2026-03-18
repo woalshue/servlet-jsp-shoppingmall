@@ -18,6 +18,8 @@ public interface UserRepository {
 
     int update(User user);
 
+    void updateUser(String userId, String userName, String userPassword);
+
     int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt);
 
     int countByUserId(String userId);

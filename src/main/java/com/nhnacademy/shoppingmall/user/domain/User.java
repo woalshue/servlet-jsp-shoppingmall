@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.user.domain;
 
+import com.nhnacademy.shoppingmall.user.exception.UserInvalidException;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -28,13 +29,27 @@ public class User {
 
     @SuppressWarnings("java:S107")
     public User(String userId, String userName, String userPassword, String userBirth, Auth userAuth, int userPoint, LocalDateTime createdAt, LocalDateTime latestLoginAt, boolean isDeleted) {
-        this.userId = Objects.requireNonNull(userId, "userId cannot be null");
-        this.userName = Objects.requireNonNull(userName, "userName cannot be null");
-        this.userPassword = Objects.requireNonNull(userPassword, "userPassword cannot be null");
-        this.userBirth = Objects.requireNonNull(userBirth, "userBirth cannot be null");
-        this.userAuth = Objects.requireNonNull(userAuth, "userAuth cannot be null");
+
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+        if (Objects.isNull(userName) || userName.isBlank()) {
+            throw new UserInvalidException("userName cannot be null or blank");
+        }
+        if (Objects.isNull(userBirth) || userBirth.isBlank()) {
+            throw new UserInvalidException("userBirth cannot be null or blank");
+        }
+        if (Objects.isNull(userAuth)) {
+            throw new UserInvalidException("userAuth cannot be null");
+        }
+
+        this.userId = userId;
+        this.userName = userName;
+        this.userPassword = userPassword;
+        this.userBirth = userBirth;
+        this.userAuth = userAuth;
         this.userPoint = userPoint;
-        this.createdAt = Objects.requireNonNull(createdAt, "createdAt cannot be null");
+        this.createdAt = createdAt;
         this.latestLoginAt = latestLoginAt;
         this.isDeleted = isDeleted;
     }
@@ -77,4 +92,5 @@ public class User {
     public boolean isEnoughPoint(int totalPrice) {
         return this.userPoint >= totalPrice;
     }
+
 }

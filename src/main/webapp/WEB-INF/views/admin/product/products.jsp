@@ -25,6 +25,7 @@
                 <tr>
                     <th>번호</th>
                     <th>상품명</th>
+                    <th>카테고리</th>
                     <th>가격</th>
                     <th>재고</th>
                     <th>공급업체</th>
@@ -36,6 +37,13 @@
                     <tr>
                         <td>${product.productId}</td>
                         <td>${product.productName}</td>
+
+                        <td>
+                            <c:forEach var="category" items="${productCategoryMap[product.productId]}" varStatus="s">
+                                <span class="badge bg-secondary">${category.name}</span>
+                            </c:forEach>
+                        </td>
+
                         <td><fmt:formatNumber value="${product.price}" pattern="#,###"/>P</td>
                         <td>${product.stock}</td>
                         <td>${product.vendor}</td>

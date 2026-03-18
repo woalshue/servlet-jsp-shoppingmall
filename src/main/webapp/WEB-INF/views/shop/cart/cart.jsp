@@ -81,12 +81,23 @@
                         <form action="/order.do" method="post">
                             <div class="modal-body">
                                 <div class="mb-3">
-                                    <label class="form-label">배송지</label>
-                                    <input type="text" name="deliveryAddress" class="form-control"
-                                           placeholder="배송지를 입력해주세요." required>
+                                    <label class="form-label">배송지 선택</label>
+                                    <c:choose>
+                                        <c:when test="${not empty userAddresses}">
+                                            <select name="deliveryAddress" class="form-select mb-2">
+                                                <c:forEach var="address" items="${userAddresses}">
+                                                    <option value="${address.addressName}">${address.addressName}</option>
+                                                </c:forEach>
+                                            </select>
+                                            <small class="text-muted">또는 직접 입력</small>
+                                        </c:when>
+                                    </c:choose>
+                                    <input type="text" name="deliveryAddress" class="form-control mt-2"
+                                           placeholder="배송지를 직접 입력해주세요.">
                                 </div>
                                 <p class="text-muted">총 결제 포인트:
-                                    <strong><fmt:formatNumber value="${cartResponse.grandTotal}" pattern="#,###"/>P</strong>
+                                    <strong><fmt:formatNumber value="${cartResponse.grandTotal}"
+                                                              pattern="#,###"/>P</strong>
                                 </p>
                             </div>
                             <div class="modal-footer">
@@ -100,3 +111,9 @@
         </c:otherwise>
     </c:choose>
 </div>
+
+<c:if test="${param.error eq 'insufficientPoint'}">
+    <script>
+        alert('포인트가 부족합니다.');
+    </script>
+</c:if>

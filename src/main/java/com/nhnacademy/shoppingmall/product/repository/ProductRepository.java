@@ -29,4 +29,5 @@ public interface ProductRepository {
 
     List<Product> findAllProduct();
 
+    List<Product> findByProductName(String keyword);
 }

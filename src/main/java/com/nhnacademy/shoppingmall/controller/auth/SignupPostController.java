@@ -14,16 +14,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 
 @Slf4j
 @RequestMapping(method = RequestMapping.Method.POST, value = "/signupAction.do")
+@Transactional
 public class SignupPostController implements BaseController {
-
-    private final UserService userService = new UserServiceImpl(new UserRepositoryImpl());
 
     @Override
     public String execute(HttpServletRequest req, HttpServletResponse resp) {
+
+        UserService userService = (UserService) req.getServletContext().getAttribute(ApplicationConst.USER_SERVICE);
 
         String userId = req.getParameter("user_id");
         String userName = req.getParameter("user_name");
@@ -41,7 +43,7 @@ public class SignupPostController implements BaseController {
                 null,
                 false);
 
-        this.userService.saveUser(user);
+        userService.saveUser(user);
 
         RequestChannel requestChannel = (RequestChannel) req.getServletContext().getAttribute(ApplicationConst.REQUEST_CHANNEL);
 

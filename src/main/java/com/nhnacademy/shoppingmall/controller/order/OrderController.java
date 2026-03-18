@@ -44,6 +44,8 @@ public class OrderController implements BaseController {
         CartService cartService = (CartService) req.getServletContext().getAttribute(ApplicationConst.CART_SERVICE);
         UserService userService = (UserService) req.getServletContext().getAttribute(ApplicationConst.USER_SERVICE);
 
+        User user = userService.getUser(userSession.getUserId());
+
         // 장바구니 아이템 조회
         CartResponse cartResponse = cartService.getCartItems(userSession.getUserId());
 
@@ -60,6 +62,10 @@ public class OrderController implements BaseController {
                         cartItem.getQuantity(),
                         cartItem.getPrice()
                 )).toList();
+
+        if (user.getUserPoint() < cartResponse.getGrandTotal()) {
+            return "redirect:/cart.do?error=insufficientPoint";
+        }
 
         // 주문 세이브 서비스 호출
         int orderId = orderService.saveOrder(userSession.getUserId(), deliveryAddressParam, orderItems);

@@ -1,4 +1,4 @@
-package com.nhnacademy.shoppingmall.controller.admin;
+package com.nhnacademy.shoppingmall.controller.admin.product;
 
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
