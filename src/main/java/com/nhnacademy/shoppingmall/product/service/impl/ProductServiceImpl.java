@@ -47,10 +47,20 @@ public class ProductServiceImpl implements ProductService {
             throw new ProductException("product OR categoryIds OR  imageUrls cannot be null");
         }
 
+        // 파라미터로 넘어온 카테고리아이디들 리스트가 비어있다면 (List.of(빈 리스트)는 위의 검증에서 잡힘)
+        if (categoryIds.isEmpty()) {
+            throw new CategoryInvalidException("최소 1개의 카테고리를 선택해야 합니다!");
+        }
+
+        if (categoryIds.size() > 3) {
+            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
+        }
+
         // 상품 기본 정보 저장 및 생성된 상품아이디 반환
         int productId = this.productRepository.save(product);
 
         // 카테고리 연결 (최대 3개)
+        // todo 여기서 상품 등록할 때 적어도 한 개의 카테고리에 속하게 해야 함 -> 안 속하면 팝업 -> 다시 그 화면 그대로 (선택하도록)
         if (Objects.nonNull(categoryIds)) {
             for (int categoryId : categoryIds) {
                 categoryRepository.findById(categoryId)
@@ -91,6 +101,15 @@ public class ProductServiceImpl implements ProductService {
     public void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
         if (Objects.isNull(product) || Objects.isNull(categoryIds) || Objects.isNull(imageUrls)) {
             throw new ProductException("product OR categoryIds OR  imageUrls cannot be null");
+        }
+
+        // 파라미터로 넘어온 카테고리아이디들 리스트가 비어있다면 (List.of(빈 리스트)는 위의 검증에서 잡힘)
+        if (categoryIds.isEmpty()) {
+            throw new CategoryInvalidException("최소 1개의 카테고리를 선택해야 합니다!");
+        }
+
+        if (categoryIds.size() > 3) {
+            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
         }
 
         // 기본 정보 수정

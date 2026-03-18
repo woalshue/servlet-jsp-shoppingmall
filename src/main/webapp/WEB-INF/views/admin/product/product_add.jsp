@@ -53,8 +53,24 @@
             <input type="text" name="imageUrls" class="form-control" placeholder="이미지 URL 입력">
         </div>
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">등록</button>
+            <button type="submit" class="btn btn-primary" onclick="return validateCategory()">등록</button>
             <a href="/admin/product.do" class="btn btn-outline-secondary">취소</a>
         </div>
+
+        <script>
+            function validateCategory() {
+                const checked = document.querySelectorAll('input[name="categoryIds"]:checked');
+                if (checked.length === 0) {
+                    alert('카테고리를 최소 1개 선택해주세요.');
+                    return false;
+                }
+
+                if (checked.length > 3) {
+                    alert('카테고리는 최대 3개까지 선택 가능합니다.');
+                    return false;
+                }
+                return true;
+            }
+        </script>
     </form>
 </div>

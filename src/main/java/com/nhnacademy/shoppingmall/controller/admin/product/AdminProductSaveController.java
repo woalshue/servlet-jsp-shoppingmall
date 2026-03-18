@@ -4,6 +4,7 @@ import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryInvalidException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +47,14 @@ public class AdminProductSaveController implements BaseController {
         String[] imageUrlArray = req.getParameterValues("imageUrls");
         List<String> imageUrls = Objects.isNull(imageUrlArray) ? List.of() : Arrays.asList(imageUrlArray);
 
-        productService.saveProduct(product, categoryIds, imageUrls);
+        try {
+            productService.saveProduct(product, categoryIds, imageUrls);
+        } catch (CategoryInvalidException e) {
+            req.setAttribute("errorMessage", e.getMessage());
+            req.setAttribute("categoryList", productService.getCategories());
+
+            return "admin/product/product_add";
+        }
 
         return "redirect:/admin/product.do";
 

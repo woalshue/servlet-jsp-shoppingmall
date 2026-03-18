@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.controller.admin.product;
 import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
 import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
 import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryInvalidException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,6 +44,8 @@ public class AdminProductStockController implements BaseController {
         ProductService productService = (ProductService) req.getServletContext().getAttribute(ApplicationConst.PRODUCT_SERVICE);
 
         productService.updateProductStock(productId, quantity);
+
+
 
         return "redirect:/admin/product.do";
     }

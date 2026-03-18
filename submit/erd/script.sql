@@ -342,3 +342,6 @@ delete from product_categories where category_id = 2;
 ALTER TABLE nhn_academy_46.product_categories
     DROP INDEX category_id_UNIQUE;
 
+select * from orders order by created_at desc;
+
+select * from point_histories order by created_at;

@@ -52,7 +52,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public Optional<Order> findByOrderId(int orderId) {
         Connection connection = DbConnectionThreadLocal.getConnection();
-        String sql = "select * from orders where order_id = ?";
+        String sql = "select * from orders where order_id = ? order by created_at desc";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, orderId);
