@@ -12,7 +12,7 @@
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>상품 관리</h2>
-        <a href="/admin/product/add.do" class="btn btn-primary">상품 등록</a>
+        <a href="/admin/product/add" class="btn btn-primary">상품 등록</a>
     </div>
 
     <c:choose>
@@ -48,9 +48,9 @@
                         <td>${product.stock}</td>
                         <td>${product.vendor}</td>
                         <td class="d-flex gap-1">
-                            <a href="/admin/product/edit.do?productId=${product.productId}"
+                            <a href="/admin/product/edit?productId=${product.productId}"
                                class="btn btn-sm btn-outline-primary">수정</a>
-                            <form action="/admin/product/delete.do" method="post">
+                            <form action="/admin/product/delete" method="post">
                                 <input type="hidden" name="productId" value="${product.productId}">
                                 <button type="submit" class="btn btn-sm btn-danger">삭제</button>
                             </form>
@@ -73,17 +73,17 @@
                 <ul class="pagination justify-content-center">
                     <c:if test="${productPage.currentPage > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/product.do?page=${productPage.currentPage - 1}">이전</a>
+                            <a class="page-link" href="/admin/product?page=${productPage.currentPage - 1}">이전</a>
                         </li>
                     </c:if>
                     <c:forEach begin="1" end="${productPage.totalPage}" var="i">
                         <li class="page-item ${productPage.currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="/admin/product.do?page=${i}">${i}</a>
+                            <a class="page-link" href="/admin/product?page=${i}">${i}</a>
                         </li>
                     </c:forEach>
                     <c:if test="${productPage.currentPage < productPage.totalPage}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/product.do?page=${productPage.currentPage + 1}">다음</a>
+                            <a class="page-link" href="/admin/product?page=${productPage.currentPage + 1}">다음</a>
                         </li>
                     </c:if>
                 </ul>
@@ -99,7 +99,7 @@
                     <h5 class="modal-title">재고 수정</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <form action="/admin/product/stock.do" method="post">
+                <form action="/admin/product/stock" method="post">
                     <div class="modal-body">
                         <input type="hidden" name="productId" id="stockProductId">
                         <p id="stockProductName"></p>
@@ -123,5 +123,5 @@
         });
     </script>
 
-    <a href="/admin/index.do" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
+    <a href="/admin/index" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
 </div>

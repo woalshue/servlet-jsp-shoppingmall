@@ -3,44 +3,149 @@ package com.nhnacademy.shoppingmall.controller.cart;
 import com.nhnacademy.shoppingmall.address.domain.Address;
 import com.nhnacademy.shoppingmall.address.service.AddressService;
 import com.nhnacademy.shoppingmall.cart.domain.CartResponse;
+import com.nhnacademy.shoppingmall.cart.exception.CartItemInvalidException;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
-import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.transaction.Transactional;
 import java.util.List;
 import java.util.Objects;
 
-@Transactional
-@RequestMapping(method = RequestMapping.Method.GET, value = "/cart.do")
-public class CartController implements BaseController {
+@Slf4j
+@Controller
+@RequestMapping("/cart")
+public class CartController {
 
-    @Override
-    public String execute(HttpServletRequest request, HttpServletResponse response) {
+    @Autowired
+    private CartService cartService;
 
-        HttpSession session = request.getSession(false); // 세션
+    @Autowired
+    private AddressService addressService;
+
+    @GetMapping
+    public String get(HttpServletRequest req) {
+
+        HttpSession session = req.getSession(false); // 세션
         if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
-            return "redirect:/login.do";
+            return "redirect:/login";
         }
 
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER); // 로그인 User
-
-        CartService cartService = (CartService) request.getServletContext().getAttribute(ApplicationConst.CART_SERVICE);
-        AddressService addressService = (AddressService) request.getServletContext().getAttribute(ApplicationConst.ADDRESS_SERVICE);
 
         CartResponse cartResponse = cartService.getCartItems(userSession.getUserId()); // 장바구니
 
         List<Address> userAddresses = addressService.getUserAddresses(userSession.getUserId());
 
-        request.setAttribute("cartResponse", cartResponse);
-        request.setAttribute("userAddresses", userAddresses);
+        req.setAttribute("cartResponse", cartResponse);
+        req.setAttribute("userAddresses", userAddresses);
 
         return "shop/cart/cart";
     }
+
+    @PostMapping
+    public String add(HttpServletRequest req) {
+
+        // 세션에서 로그인 유저 정보 가져오는 것
+        HttpSession session = req.getSession(false);
+
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
+
+        String productIdParam = req.getParameter("productId");
+        String quantityParam = req.getParameter("quantity");
+
+        if (Objects.isNull(productIdParam) || productIdParam.isBlank()) {
+            throw new CartItemInvalidException("product cannot be null or blank");
+        }
+        if (Objects.isNull(quantityParam) || quantityParam.isBlank()) {
+            throw new CartItemInvalidException("quantity cannot be null or blank");
+        }
+
+        int productId;
+        int quantity;
+
+        try {
+            productId = Integer.parseInt(productIdParam);
+            quantity = Integer.parseInt(quantityParam);
+        } catch (NumberFormatException e) {
+            log.error("Invalid parameter: productId: {}, quantity: {}", productIdParam, quantityParam);
+            throw new CartItemInvalidException("Error is occurred by invalid number format");
+        }
+
+        // 서비스 실행
+        cartService.addItem(userSession.getUserId(), productId, quantity);
+
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/update")
+    public String update(HttpServletRequest req) {
+
+        String cartItemIdParam = req.getParameter("cartItemId");
+        String quantityParam = req.getParameter("quantity");
+
+        int cartItemId;
+        int quantity;
+
+        try {
+            cartItemId = Integer.parseInt(cartItemIdParam);
+            quantity = Integer.parseInt(quantityParam);
+        } catch (NumberFormatException e) {
+            log.error("cartItemId: {}, quantity: {}", cartItemIdParam, quantityParam);
+            throw new CartItemInvalidException("Error is occurred by invalid number format");
+        }
+        cartService.updateItemQuantity(cartItemId, quantity);
+
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/delete")
+    public String delete(HttpServletRequest req) {
+        String cartItemIdParam = req.getParameter("cartItemId");
+        if (Objects.isNull(cartItemIdParam) || cartItemIdParam.isBlank()) {
+            throw new CartItemInvalidException("cartItemId cannot be null or blank");
+        }
+
+        int cartItemId;
+
+        try {
+            cartItemId = Integer.parseInt(cartItemIdParam);
+        } catch (NumberFormatException e) {
+            throw new CartItemInvalidException("");
+        }
+
+        // TODO session.getUserId() 해줘서 넣는걸로 ...
+        cartService.deleteItem(cartItemId);
+
+        return "redirect:/cart";
+    }
+
+
+    @PostMapping("/clear")
+    public String clear(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
+
+        cartService.clearCart(userSession.getUserId());
+
+        log.debug("User {}의 카트가 비워졌습니다.", userSession.getUserId());
+
+        return "redirect:/cart";
+    }
+
+    // todo : 지금 유저세션 가져와서 cartService.updateItemQuantity(userSession.getUserId(), cartItemId, quantity); 이런식으로 하지 않고있음
+// 이러면 브라우저 개발자 도구로 바꿔버릴 수가 있음 (로그인 된 사용자가 ..)
+/*
+        HttpSession session = req.getSession(false);
+        UserSession userSession = (UserSession)  session.getAttribute(SessionConst.LOGIN_USER);
+ */
+
+
 }

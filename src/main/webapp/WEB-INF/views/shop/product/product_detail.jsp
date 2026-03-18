@@ -102,7 +102,7 @@
             <p>${product.description}</p>
 
             <%-- 장바구니 담기 폼 --%>
-            <form action="/cart.do" method="post" class="d-flex align-items-center gap-3 mt-3">
+            <form action="/cart" method="post" class="d-flex align-items-center gap-3 mt-3">
                 <input type="hidden" name="productId" value="${product.productId}">
                 <input type="number" name="quantity" value="1" min="1" max="${product.stock}"
                        class="form-control" style="width: 80px;">

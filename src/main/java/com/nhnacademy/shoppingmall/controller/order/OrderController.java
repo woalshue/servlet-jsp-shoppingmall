@@ -2,9 +2,7 @@ package com.nhnacademy.shoppingmall.controller.order;
 
 import com.nhnacademy.shoppingmall.cart.domain.CartResponse;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
-import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
+import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.order.exception.OrderInvalidException;
 import com.nhnacademy.shoppingmall.order.service.OrderService;
@@ -16,18 +14,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.transaction.Transactional;
+
 import java.util.List;
 import java.util.Objects;
 
 @Slf4j
-@Transactional
-@RequestMapping(method = RequestMapping.Method.POST, value = "/order.do")
-public class OrderController implements BaseController {
+@Controller
+@RequestMapping("/order")
+public class OrderController {
 
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
+    @Autowired
+    private OrderService orderService;
+
+    @Autowired
+    private CartService cartService;
+
+    @Autowired
+    UserService userService;
+
+    @PostMapping
+    public String post(HttpServletRequest req, HttpServletResponse resp) {
 
         // JSP 에서 가져옴
         String deliveryAddressParam = req.getParameter("deliveryAddress");
@@ -38,11 +50,6 @@ public class OrderController implements BaseController {
 
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
-
-        // 서비스 가져옴
-        OrderService orderService = (OrderService) req.getServletContext().getAttribute(ApplicationConst.ORDER_SERVICE);
-        CartService cartService = (CartService) req.getServletContext().getAttribute(ApplicationConst.CART_SERVICE);
-        UserService userService = (UserService) req.getServletContext().getAttribute(ApplicationConst.USER_SERVICE);
 
         User user = userService.getUser(userSession.getUserId());
 
@@ -64,7 +71,7 @@ public class OrderController implements BaseController {
                 )).toList();
 
         if (user.getUserPoint() < cartResponse.getGrandTotal()) {
-            return "redirect:/cart.do?error=insufficientPoint";
+            return "redirect:/cart?error=insufficientPoint";
         }
 
         // 주문 세이브 서비스 호출
@@ -84,6 +91,32 @@ public class OrderController implements BaseController {
 
         log.debug("User {} ordered successfully - orderId = {}", userSession.getUserId(), orderId);
 
-        return "redirect:/order/order_detail.do?orderId=%s".formatted(orderId);
+        return "redirect:/order/order_detail?orderId=%s".formatted(orderId);
+    }
+
+    @GetMapping("/order_detail")
+    public String detailGet(HttpServletRequest req) {
+
+        String orderIdParam = req.getParameter("orderId");
+
+        if(Objects.isNull(orderIdParam) || orderIdParam.isBlank()) {
+            throw new OrderInvalidException("orderIdParam is null OR blank");
+        }
+
+        int orderId;
+        try {
+            orderId = Integer.parseInt(orderIdParam);
+        } catch (NumberFormatException e) {
+            log.error("Invalid parameter: orderId: {}: ", orderIdParam);
+            throw new OrderInvalidException("Error is occurred by invalid number format");
+        }
+
+        Order order = orderService.getOrder(orderId); // order 먼저 조회, 없으면 OrderNotFoundException 발생
+        List<OrderItem> orderItems = orderService.getOrderItems(orderId);
+
+        req.setAttribute("orderItems", orderItems);
+        req.setAttribute("order", order);
+
+        return "shop/order/order_detail";
     }
 }

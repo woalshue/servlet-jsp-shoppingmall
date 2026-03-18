@@ -15,7 +15,7 @@
     <c:choose>
         <c:when test="${empty cartResponse.items}">
             <div class="alert alert-info">장바구니가 비어있습니다.</div>
-            <a href="/index.do" class="btn btn-primary">쇼핑 계속하기</a>
+            <a href="/index" class="btn btn-primary">쇼핑 계속하기</a>
         </c:when>
         <c:otherwise>
             <table class="table table-hover align-middle">
@@ -34,7 +34,7 @@
                         <td>${item.productName}</td>
                         <td><fmt:formatNumber value="${item.price}" pattern="#,###"/>P</td>
                         <td>
-                            <form action="/cart/update.do" method="post" class="d-flex align-items-center gap-2">
+                            <form action="/cart/update" method="post" class="d-flex align-items-center gap-2">
                                 <input type="hidden" name="cartItemId" value="${item.cartItemId}">
                                 <input type="number" name="quantity" value="${item.quantity}"
                                        min="1" class="form-control form-control-sm" style="width: 70px;">
@@ -43,7 +43,7 @@
                         </td>
                         <td><fmt:formatNumber value="${item.totalPrice}" pattern="#,###"/>P</td>
                         <td>
-                            <form action="/cart/delete.do" method="post">
+                            <form action="/cart/delete" method="post">
                                 <input type="hidden" name="cartItemId" value="${item.cartItemId}">
                                 <button type="submit" class="btn btn-sm btn-danger">삭제</button>
                             </form>
@@ -62,7 +62,7 @@
             </table>
 
             <div class="d-flex justify-content-between mt-3">
-                <form action="/cart/clear.do" method="post">
+                <form action="/cart/clear" method="post">
                     <button type="submit" class="btn btn-outline-danger">장바구니 비우기</button>
                 </form>
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#orderModal">
@@ -78,7 +78,7 @@
                             <h5 class="modal-title">주문하기</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
-                        <form action="/order.do" method="post">
+                        <form action="/order" method="post">
                             <div class="modal-body">
                                 <div class="mb-3">
                                     <label class="form-label">배송지 선택</label>

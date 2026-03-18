@@ -2,7 +2,7 @@
 
 <div style="margin: auto; width: 400px;">
     <div class="p-2">
-        <form method="post" action="/loginAction.do">
+        <form method="post" action="/loginAction">
 
             <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
 

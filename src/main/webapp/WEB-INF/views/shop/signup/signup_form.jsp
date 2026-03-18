@@ -9,7 +9,7 @@
                     <h4 class="mb-0">회원가입</h4>
                 </div>
                 <div class="card-body">
-                    <form action="${pageContext.request.contextPath}/signupAction.do" method="post">
+                    <form action="${pageContext.request.contextPath}/signupAction" method="post">
                         <div class="mb-3">
                             <label for="user_id" class="form-label">아이디</label>
                             <input type="text" class="form-control" id="user_id" name="user_id" required>
@@ -36,7 +36,7 @@
 
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary">가입하기</button>
-                            <a href="${pageContext.request.contextPath}/login.do" class="btn btn-outline-secondary">로그인으로
+                            <a href="${pageContext.request.contextPath}/login" class="btn btn-outline-secondary">로그인으로
                                 돌아가기</a>
                         </div>
                     </form>

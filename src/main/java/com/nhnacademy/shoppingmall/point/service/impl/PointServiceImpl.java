@@ -12,26 +12,31 @@ import com.nhnacademy.shoppingmall.point.repository.PointRepository;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 
 @Slf4j
+@Service
 public class PointServiceImpl implements PointService {
 
-    private final PointRepository pointRepository;
-    private final UserRepository userRepository;
-    private final PointPolicyRepository pointPolicyRepository;
-    private PointPolicy pointPolicy; // 캐시
+    @Autowired
+    private PointRepository pointRepository;
 
-    // 하드코딩 막기 위한 (차후 정책 변경 위해)
-    public PointServiceImpl(PointRepository pointRepository, UserRepository userRepository, PointPolicyRepository pointPolicyRepository) {
-        this.pointRepository = Objects.requireNonNull(pointRepository, "pointHistory cannot be null");
-        this.userRepository = Objects.requireNonNull(userRepository, "userRepository cannot be null");
-        this.pointPolicyRepository = Objects.requireNonNull(pointPolicyRepository);
-    }
+    @Autowired
+    private UserRepository userRepository;
 
-    // 주문 외에 회원가입 적립 위한 메서드 (PointChannelRequest에서 이거 호출)
+    @Autowired
+    private PointPolicyRepository pointPolicyRepository;
+
+    private PointPolicy pointPolicy = null; // 캐시 -> calculate()에서 널이면 DB에서 가져오는 로직 있음
+
     @Override
+    @Async
+    @Transactional
     public void recordPointChange(String userId, int amount, String description, Integer orderId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new PointInvalidException("userId cannot be null or blank");
@@ -41,14 +46,15 @@ public class PointServiceImpl implements PointService {
 
         // 이력 저장 (기존에 PointChannelRequest에서 하던 것들)
         PointHistory pointHistory = (Objects.nonNull(orderId)) ?
-                PointHistory.creatingOrder(userId, orderId, amount, description) :
-                PointHistory.creatingPoint(userId, amount, description);
+                PointHistory.creatingOrder(userId, orderId, amount, description) : // 주문
+                PointHistory.creatingPoint(userId, amount, description); // 회원가입 혹은 막퍼주기
 
         this.pointRepository.save(pointHistory);
     }
 
     // 차감
     @Override
+    @Transactional
     public void deductPoint(String userId, int orderId, int point, String description) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new PointInvalidException("userId cannot be null or blank");
@@ -78,6 +84,7 @@ public class PointServiceImpl implements PointService {
 
     // 적립
     @Override
+    @Transactional
     public void earnPoint(String userId, int orderId, int point, String description) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new PointInvalidException("userId cannot be null or blank");
@@ -103,6 +110,7 @@ public class PointServiceImpl implements PointService {
 
 
     @Override
+    @Transactional
     public Page<PointHistory> getPointHistoryList(String userId, int page, int pageSize) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new PointInvalidException("userId cannot be null or blank");
@@ -117,6 +125,7 @@ public class PointServiceImpl implements PointService {
     }
 
     @Override
+    @Transactional
     public int calculate(int totalPrice) {
         if (Objects.isNull(pointPolicy)) {
             Double rate = pointPolicyRepository.findRecent();
@@ -133,6 +142,7 @@ public class PointServiceImpl implements PointService {
      * @param rate 퍼센트 단위 (예: 10.0 = 10%)
      */
     @Override
+    @Transactional
     public void updatePolicy(double rate) {
         if (rate < 0 || rate > 100) {
             throw new PointInvalidException("rate must be between 0 and 100");

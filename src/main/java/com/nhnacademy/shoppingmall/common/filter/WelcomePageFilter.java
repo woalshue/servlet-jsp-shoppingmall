@@ -28,8 +28,8 @@ public class WelcomePageFilter extends HttpFilter {
 
         // 요청주소가 딱 / 이거나, 플젝 이름이 포함된 루트 경로(ContextPath + /)일때만
         if (requestUri.equals("/") || requestUri.equals(req.getContextPath() + "/")) {
-            log.debug("redirect to /index.do");
-            res.sendRedirect(req.getContextPath() + "/index.do");
+            log.debug("redirect to /index");
+            res.sendRedirect(req.getContextPath() + "/index");
             return; // 리다이렉트 후 필터 체인 중단
             // 리다이렉트 명령 내렸으면 뒷쪽의 코드 실행하거나 다음 필터로 넘기면 안 되기 때문에 여기서 종료
         }

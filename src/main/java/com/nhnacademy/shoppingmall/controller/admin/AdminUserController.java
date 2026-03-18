@@ -1,28 +1,29 @@
-package com.nhnacademy.shoppingmall.controller.admin.user;
+package com.nhnacademy.shoppingmall.controller.admin;
 
-import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.transaction.Transactional;
 import java.util.Objects;
 
 @Slf4j
-@RequestMapping(method = RequestMapping.Method.GET, value = "/admin/user.do")
-@Transactional
-public class AdminUserController implements BaseController {
+@RequestMapping("/admin/user")
+@Controller
+public class AdminUserController {
+
+    @Autowired
+    private UserService userService;
+
     private final int PAGE_SIZE = 5;
 
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
-
-        UserService userService = (UserService) req.getServletContext().getAttribute(ApplicationConst.USER_SERVICE);
+    @GetMapping
+    public String get(HttpServletRequest req) {
 
         String pageParam = req.getParameter("page");
         String filter = req.getParameter("filter");

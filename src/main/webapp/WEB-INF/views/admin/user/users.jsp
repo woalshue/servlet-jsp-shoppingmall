@@ -14,11 +14,11 @@
 
     <%-- 필터 탭 --%>
     <div class="btn-group mb-3">
-        <a href="/admin/user.do"
+        <a href="/admin/user"
            class="btn btn-outline-secondary ${empty filter ? 'active' : ''}">전체</a>
-        <a href="/admin/user.do?filter=active"
+        <a href="/admin/user?filter=active"
            class="btn btn-outline-secondary ${'active' eq filter ? 'active' : ''}">활성</a>
-        <a href="/admin/user.do?filter=deleted"
+        <a href="/admin/user?filter=deleted"
            class="btn btn-outline-secondary ${'deleted' eq filter ? 'active' : ''}">탈퇴</a>
     </div>
 
@@ -66,17 +66,17 @@
                 <ul class="pagination justify-content-center">
                     <c:if test="${userPage.currentPage > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/user.do?page=${userPage.currentPage - 1}&filter=${filter}">이전</a>
+                            <a class="page-link" href="/admin/user?page=${userPage.currentPage - 1}&filter=${filter}">이전</a>
                         </li>
                     </c:if>
                     <c:forEach begin="1" end="${userPage.totalPage}" var="i">
                         <li class="page-item ${userPage.currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="/admin/user.do?page=${i}&filter=${filter}">${i}</a>
+                            <a class="page-link" href="/admin/user?page=${i}&filter=${filter}">${i}</a>
                         </li>
                     </c:forEach>
                     <c:if test="${userPage.currentPage < userPage.totalPage}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/user.do?page=${userPage.currentPage + 1}&filter=${filter}">다음</a>
+                            <a class="page-link" href="/admin/user?page=${userPage.currentPage + 1}&filter=${filter}">다음</a>
                         </li>
                     </c:if>
                 </ul>
@@ -84,5 +84,5 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/admin/index.do" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
+    <a href="/admin/index" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
 </div>

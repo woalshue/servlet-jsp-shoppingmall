@@ -11,7 +11,7 @@
 <div class="container">
     <h2 class="mb-4">상품 등록</h2>
 
-    <form action="/admin/product/add.do" method="post">
+    <form action="/admin/product/add" method="post">
         <div class="mb-3">
             <label class="form-label">상품명 *</label>
             <input type="text" name="productName" class="form-control" required>
@@ -54,7 +54,7 @@
         </div>
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary" onclick="return validateCategory()">등록</button>
-            <a href="/admin/product.do" class="btn btn-outline-secondary">취소</a>
+            <a href="/admin/product" class="btn btn-outline-secondary">취소</a>
         </div>
 
         <script>

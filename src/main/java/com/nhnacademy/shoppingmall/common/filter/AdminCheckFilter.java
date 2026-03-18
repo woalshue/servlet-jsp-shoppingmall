@@ -28,7 +28,7 @@ public class AdminCheckFilter extends HttpFilter {
         HttpSession session = req.getSession(false);
 
         if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
-            res.sendRedirect(req.getContextPath() + "/login.do");
+            res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 

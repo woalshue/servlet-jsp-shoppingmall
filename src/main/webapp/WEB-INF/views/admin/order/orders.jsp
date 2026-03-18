@@ -39,7 +39,7 @@
                         <td>${order.createdAt}</td>
                         <td>${order.status}</td>
                         <td>
-                            <form action="/admin/order/status.do" method="post" class="d-flex gap-1">
+                            <form action="/admin/order/status" method="post" class="d-flex gap-1">
                                 <input type="hidden" name="orderId" value="${order.orderId}">
                                 <select name="status" class="form-select form-select-sm">
                                     <option value="CONFIRMED" ${order.status == 'CONFIRMED' ? 'selected' : ''}>확인중</option>
@@ -60,17 +60,17 @@
                 <ul class="pagination justify-content-center">
                     <c:if test="${orderPage.currentPage > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/order.do?page=${orderPage.currentPage - 1}">이전</a>
+                            <a class="page-link" href="/admin/order?page=${orderPage.currentPage - 1}">이전</a>
                         </li>
                     </c:if>
                     <c:forEach begin="1" end="${orderPage.totalPage}" var="i">
                         <li class="page-item ${orderPage.currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="/admin/order.do?page=${i}">${i}</a>
+                            <a class="page-link" href="/admin/order?page=${i}">${i}</a>
                         </li>
                     </c:forEach>
                     <c:if test="${orderPage.currentPage < orderPage.totalPage}">
                         <li class="page-item">
-                            <a class="page-link" href="/admin/order.do?page=${orderPage.currentPage + 1}">다음</a>
+                            <a class="page-link" href="/admin/order?page=${orderPage.currentPage + 1}">다음</a>
                         </li>
                     </c:if>
                 </ul>
@@ -78,5 +78,5 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/admin/index.do" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
+    <a href="/admin/index" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
 </div>

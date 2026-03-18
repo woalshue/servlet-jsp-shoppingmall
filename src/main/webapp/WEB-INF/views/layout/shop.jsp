@@ -35,12 +35,12 @@
                 </a>
 
                 <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-                    <li><a href="/index.do" class="nav-link px-2 text-secondary">Home</a></li>
-                    <li><a href="/mypage/index.do" class="nav-link px-2 text-white">마이페이지</a></li>
-                    <li><a href="/cart.do" class="nav-link px-2 text-secondary">장바구니</a></li>
+                    <li><a href="/index" class="nav-link px-2 text-secondary">Home</a></li>
+                    <li><a href="/mypage/index" class="nav-link px-2 text-white">마이페이지</a></li>
+                    <li><a href="/cart" class="nav-link px-2 text-secondary">장바구니</a></li>
                 </ul>
 
-                <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" action="/index.do" method="get">
+                <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" action="/index" method="get">
                     <input type="search" name="keyword" class="form-control form-control-dark"
                            placeholder="Search..."
                            aria-label="Search">
@@ -54,20 +54,20 @@
                             <strong>${sessionScope.loginUser.userName}</strong>님
                             (${sessionScope.loginUser.userPoint}P)
                         </span>
-                            <a class="btn btn-outline-light me-2" href="${pageContext.request.contextPath}/logout.do">로그아웃</a>
+                            <a class="btn btn-outline-light me-2" href="${pageContext.request.contextPath}/logout">로그아웃</a>
 
                             <%-- 관리자라면 추가로 보여줄 버튼 --%>
                             <c:if test="${sessionScope.loginUser.userAuth eq 'ROLE_ADMIN'}">
                                 <a class="btn btn-danger"
-                                   href="${pageContext.request.contextPath}/admin/index.do">관리자</a>
+                                   href="${pageContext.request.contextPath}/admin/index">관리자</a>
                             </c:if>
                         </c:when>
 
                         <%-- 로그아웃 상태일 때 (기존 버튼 그대로 유지) --%>
                         <c:otherwise>
                             <a class="btn btn-outline-light me-2"
-                               href="${pageContext.request.contextPath}/login.do">로그인</a>
-                            <a class="btn btn-warning" href="${pageContext.request.contextPath}/signup.do">회원가입</a>
+                               href="${pageContext.request.contextPath}/login">로그인</a>
+                            <a class="btn btn-warning" href="${pageContext.request.contextPath}/signup">회원가입</a>
                         </c:otherwise>
                     </c:choose>
                 </div>

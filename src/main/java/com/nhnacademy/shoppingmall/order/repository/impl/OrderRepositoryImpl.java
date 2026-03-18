@@ -1,26 +1,33 @@
 package com.nhnacademy.shoppingmall.order.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.exception.OrderTableException;
 import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Repository
 public class OrderRepositoryImpl implements OrderRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     // 주문 생성 (생성된 order_id 리턴)
     @Override
     public int save(Order order) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into orders (user_id, total_price, point_used, point_earned, created_at, delivery_address) values (?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -40,9 +47,10 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by save order: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0;
@@ -51,7 +59,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 주문 한 건 조회 (주문 상세 보기)
     @Override
     public Optional<Order> findByOrderId(int orderId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from orders where order_id = ? order by created_at desc";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -63,9 +71,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by finding Order by order_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return Optional.empty();
@@ -74,7 +83,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 활성 유저의 주문만 조회
     @Override
     public Page<Order> findAllByActiveUser(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select o.*" +
                 "from orders o " +
                 "join users u on o.user_id = u.user_id " +
@@ -106,9 +115,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by finding all order where active user's: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(orders, totalCount, page, pageSize);
@@ -117,7 +127,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 탈퇴 유저의 주문만 조회
     @Override
     public Page<Order> findAllByDeletedUser(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select o.*" +
                 "from orders o " +
                 "join users u on o.user_id = u.user_id " +
@@ -146,9 +156,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by finding all order where deleted users's: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(orders, totalCount, page, pageSize);
@@ -157,7 +168,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 페이징 계산을 위한 전체 개수 조회
     @Override
     public long totalCountByUserId(String userId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders where user_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -170,9 +181,10 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by counting total by user_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -181,7 +193,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 특정 유저의 전체 주문 내역 페이징 조회 (마이페이지에서)
     @Override
     public Page<Order> findAllByUserId(String userId, int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from orders where user_id = ? order by created_at desc limit ? offset ?";
 
         List<Order> orders = new ArrayList<>();
@@ -200,9 +212,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by finding Orders by user_id", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(orders, totalCount, page, pageSize);
@@ -211,7 +224,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 페이징 계산을 위한 전체 개수 조회
     @Override
     public long totalCount() {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -221,9 +234,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by counting total", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -232,7 +246,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 모든 유저의 주문 내역 페이징 조회
     @Override
     public Page<Order> findAllIncludingDeleteUser(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from orders order by created_at desc limit ? offset ?";
 
         List<Order> orders = new ArrayList<>();
@@ -250,9 +264,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by finding All Orders", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(orders, totalCount, page, pageSize);
@@ -261,7 +276,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     // 주문 상태 변경 (CONOFIRMED -> CANCELLED 이런 식으로)
     @Override
     public int updateStatus(int orderId, Order.Status status) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update orders set status = ? where order_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -270,9 +285,10 @@ public class OrderRepositoryImpl implements OrderRepository {
             return ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by update order status: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
@@ -292,7 +308,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public long confirmedTotalCount() {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders where status = 'CONFIRMED'";
 
         try(PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -303,9 +319,10 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by confirmedTotalCount: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -315,7 +332,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public long shippingTotalCount() {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders where status = 'SHIPPING'";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -325,9 +342,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by shippingTotalCount: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -336,7 +354,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public long deliveredTotalCount() {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders where status = 'DELIVERED'";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -346,9 +364,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by deliveredTotalCount: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -357,7 +376,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     @Override
     public long cancelledTotalCount() {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from orders where status = 'CANCELLED'";
 
         try(PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -367,9 +386,10 @@ public class OrderRepositoryImpl implements OrderRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new OrderTableException("Error is occurred by cancelledTotalCount: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;

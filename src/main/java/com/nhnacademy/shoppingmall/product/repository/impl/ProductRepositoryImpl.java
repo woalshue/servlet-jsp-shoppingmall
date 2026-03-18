@@ -1,25 +1,32 @@
 package com.nhnacademy.shoppingmall.product.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductTableException;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Repository
 public class ProductRepositoryImpl implements ProductRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     @Override
     public int save(Product product) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into products (product_name, description, price, thumbnail, stock, created_at, vendor) values (?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);) {
@@ -37,20 +44,21 @@ public class ProductRepositoryImpl implements ProductRepository {
                 if (rs.next()) {
                     return rs.getInt(1);
                 }
+                return 0;
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Product Save Error", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
-        return 0;
     }
 
     @Override
     public Optional<Product> findById(int productId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from products where product_id = ? AND is_deleted = 0";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -74,17 +82,17 @@ public class ProductRepositoryImpl implements ProductRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Product FindById Error", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
-
         return Optional.empty();
     }
 
     @Override
     public long totalCount() {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from products where is_deleted = 0";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -92,19 +100,20 @@ public class ProductRepositoryImpl implements ProductRepository {
                 if (rs.next()) {
                     return rs.getLong(1);
                 }
+                return 0l;
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by counting products", e);
+        }  finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
-        return 0l;
     }
 
     @Override
     public Page<Product> findByProductName(String name, int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
 
         // 검색 결과의 전체 개수 조회 (페이징 계산용)
         String countSql = "select count(*) from products where products.product_name like ? AND is_deleted = 0";
@@ -151,17 +160,17 @@ public class ProductRepositoryImpl implements ProductRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error("Error is occurred by findByProductName");
             throw new ProductTableException("Error is occurred by findByProductName", e);
+        }  finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
-
         return new Page<>(products, totalCount, page, pageSize);
     }
 
     @Override
     public Page<Product> findAll(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from products where is_deleted = 0 order by created_at asc limit ?, ?";
 
         List<Product> products = new ArrayList<>();
@@ -190,9 +199,10 @@ public class ProductRepositoryImpl implements ProductRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by listing products: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(products, totalCount, page, pageSize);
@@ -200,7 +210,7 @@ public class ProductRepositoryImpl implements ProductRepository {
 
     @Override
     public int update(Product product) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update products set product_name = ?, description = ?, price = ?, thumbnail = ?, stock = ?, vendor = ? where product_id = ?";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -214,15 +224,16 @@ public class ProductRepositoryImpl implements ProductRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by updating products: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int updateStock(int productId, int quantity) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update products set stock = stock + ? where product_id = ? AND is_deleted = 0";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
@@ -231,15 +242,16 @@ public class ProductRepositoryImpl implements ProductRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by updating Stock", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int delete(int productId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update products set is_deleted = 1 where product_id = ?";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -247,15 +259,16 @@ public class ProductRepositoryImpl implements ProductRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by deleting products: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int findStockByProductId(int productId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select stock from products where product_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -267,17 +280,18 @@ public class ProductRepositoryImpl implements ProductRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by finding stock by product_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
-
         return 0;
+
     }
 
     @Override
     public List<Product> findAllProduct() {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from products where is_deleted = 0";
 
         List<Product> products = new ArrayList<>();
@@ -300,16 +314,17 @@ public class ProductRepositoryImpl implements ProductRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by find all product list(not page): ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return products;
     }
 
     @Override
     public List<Product> findByProductName(String keyword) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from products where product_name like ? AND is_deleted = 0";
 
         List<Product> products = new ArrayList<>();
@@ -334,9 +349,10 @@ public class ProductRepositoryImpl implements ProductRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by finding products by product name", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return products;

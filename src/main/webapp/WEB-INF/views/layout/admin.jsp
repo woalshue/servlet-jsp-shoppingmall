@@ -27,23 +27,23 @@
     <header class="p-3 bg-danger text-white">
         <div class="container">
             <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
-                <a href="/admin/index.do" class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none me-3">
+                <a href="/admin/index" class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none me-3">
                     <strong>관리자 페이지</strong>
                 </a>
 
                 <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-                    <li><a href="/admin/product.do" class="nav-link px-2 text-white">상품 관리</a></li>
-                    <li><a href="/admin/category.do" class="nav-link px-2 text-white">카테고리 관리</a></li>
-                    <li><a href="/admin/order.do" class="nav-link px-2 text-white">주문 관리</a></li>
-                    <li><a href="/admin/user.do" class="nav-link px-2 text-white">유저 관리</a></li>
+                    <li><a href="/admin/product" class="nav-link px-2 text-white">상품 관리</a></li>
+                    <li><a href="/admin/category" class="nav-link px-2 text-white">카테고리 관리</a></li>
+                    <li><a href="/admin/order" class="nav-link px-2 text-white">주문 관리</a></li>
+                    <li><a href="/admin/user" class="nav-link px-2 text-white">유저 관리</a></li>
                 </ul>
 
                 <div class="text-end">
                     <span class="text-white me-3">
                         <strong>${sessionScope.loginUser.userName}</strong>님
                     </span>
-                    <a href="/index.do" class="btn btn-outline-light me-2">쇼핑몰</a>
-                    <a href="/logout.do" class="btn btn-light">로그아웃</a>
+                    <a href="/index" class="btn btn-outline-light me-2">쇼핑몰</a>
+                    <a href="/logout" class="btn btn-light">로그아웃</a>
                 </div>
             </div>
         </div>

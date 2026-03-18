@@ -4,23 +4,30 @@ import com.nhnacademy.shoppingmall.cart.domain.CartItem;
 import com.nhnacademy.shoppingmall.cart.domain.CartViewDto;
 import com.nhnacademy.shoppingmall.cart.exception.CartItemTableException;
 import com.nhnacademy.shoppingmall.cart.repository.CartItemRepository;
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Repository
 public class CartItemRepositoryImpl implements CartItemRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     // 장바구니에 상품 추가
     @Override
     public int save(CartItem item) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into cart_items (cart_id, product_id, quantity, created_at) values (?, ?, ?, ?)";
 
         try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -38,9 +45,10 @@ public class CartItemRepositoryImpl implements CartItemRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by save order items: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return 0;
     }
@@ -49,7 +57,7 @@ public class CartItemRepositoryImpl implements CartItemRepository {
     // 상품 이름 / 가격 도 나와야 함
     @Override
     public List<CartViewDto> findAllByCartId(int cartId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql =
                 "select ci.cart_item_id as 카트아이디, " +
                         "ci.product_id as 상품아이디, " +
@@ -79,9 +87,10 @@ public class CartItemRepositoryImpl implements CartItemRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by find all cartId: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return cartItemList;
@@ -92,7 +101,7 @@ public class CartItemRepositoryImpl implements CartItemRepository {
     // 장바구니에 없으면 -> insert를 해야 하기 때문
     @Override
     public Optional<CartItem> findByCartIdAndProductId(int cartId, int productId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from cart_items where cart_id = ? AND product_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -111,9 +120,10 @@ public class CartItemRepositoryImpl implements CartItemRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by finding CartItem by cart_id AND product_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return Optional.empty();
@@ -122,7 +132,7 @@ public class CartItemRepositoryImpl implements CartItemRepository {
     // 특정 상품 수량 변경하기
     @Override
     public int updateQuantity(int cartItemId, int quantity) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update cart_items set quantity = ? where cart_item_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -131,16 +141,17 @@ public class CartItemRepositoryImpl implements CartItemRepository {
 
             return ps.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by updating quantity: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     // 특정 상품 삭제
     @Override
     public int delete(int cartItemId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "delete from cart_items where cart_item_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -148,16 +159,17 @@ public class CartItemRepositoryImpl implements CartItemRepository {
             return ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by deleting by cart_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     // 장바구니 비우기
     @Override
     public int deleteAllByCartId(int cartId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "delete from cart_items where cart_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -165,9 +177,10 @@ public class CartItemRepositoryImpl implements CartItemRepository {
 
             return ps.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new CartItemTableException("Error is occurred by deleting All by cart_id: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 }

@@ -3,23 +3,30 @@ package com.nhnacademy.shoppingmall.address.repository.impl;
 import com.nhnacademy.shoppingmall.address.domain.Address;
 import com.nhnacademy.shoppingmall.address.excpetion.AddressTableException;
 import com.nhnacademy.shoppingmall.address.repository.AddressRepository;
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Repository
 public class AddressRepositoryImpl implements AddressRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     private final static String SQL_LOG_FORMAT = "sql : {}, error : {}";
 
     // Key 인 address_id 를 반환함
     @Override
     public int save(Address address) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into addresses (user_id, address) values (?, ?)";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -35,9 +42,10 @@ public class AddressRepositoryImpl implements AddressRepository {
             }
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by saving addresses", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0;
@@ -46,23 +54,24 @@ public class AddressRepositoryImpl implements AddressRepository {
     // 특정 주소 하나만 지우는 거
     @Override
     public int deleteByAddressId(int addressId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "delete from addresses where address_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, addressId);
 
             return ps.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by delete address by userId: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     // 해당 사용자의 모든 주소 한 번에 삭제됨
     @Override
     public int deleteByUserId(String userId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "delete from addresses where user_id = ?";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql)) {
@@ -70,15 +79,16 @@ public class AddressRepositoryImpl implements AddressRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by deleting addresses", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int update(int addressId, String addressName) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
 
         String sql = "update addresses set address = ? where address_id = ?";
 
@@ -88,7 +98,6 @@ public class AddressRepositoryImpl implements AddressRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by updating addresses", e);
         }
@@ -96,7 +105,7 @@ public class AddressRepositoryImpl implements AddressRepository {
 
     @Override
     public Optional<Address> findByAddressId(int addressId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select address_id, user_id, address from addresses where address_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -112,7 +121,6 @@ public class AddressRepositoryImpl implements AddressRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by find address: ", e);
         }
@@ -121,7 +129,7 @@ public class AddressRepositoryImpl implements AddressRepository {
 
     @Override
     public List<Address> findByUserId(String userId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select address_id, user_id, address from addresses where user_id = ?";
         List<Address> addressList = new ArrayList<>();
 
@@ -138,9 +146,10 @@ public class AddressRepositoryImpl implements AddressRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new AddressTableException("Error is occurred by finding address with userId: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return addressList;
     }

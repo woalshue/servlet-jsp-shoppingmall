@@ -37,7 +37,7 @@
                         <td>
                             <c:choose>
                                 <c:when test="${not empty history.orderId}">
-                                    <a href="/order/order_detail.do?orderId=${history.orderId}">${history.orderId}</a>
+                                    <a href="/order/order_detail?orderId=${history.orderId}">${history.orderId}</a>
                                 </c:when>
                                 <c:otherwise>-</c:otherwise>
                             </c:choose>
@@ -52,17 +52,17 @@
                 <ul class="pagination justify-content-center">
                     <c:if test="${pointHistoryPage.currentPage > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="/mypage/point.do?page=${pointHistoryPage.currentPage - 1}">이전</a>
+                            <a class="page-link" href="/mypage/point?page=${pointHistoryPage.currentPage - 1}">이전</a>
                         </li>
                     </c:if>
                     <c:forEach begin="1" end="${pointHistoryPage.totalPage}" var="i">
                         <li class="page-item ${pointHistoryPage.currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="/mypage/point.do?page=${i}">${i}</a>
+                            <a class="page-link" href="/mypage/point?page=${i}">${i}</a>
                         </li>
                     </c:forEach>
                     <c:if test="${pointHistoryPage.currentPage < pointHistoryPage.totalPage}">
                         <li class="page-item">
-                            <a class="page-link" href="/mypage/point.do?page=${pointHistoryPage.currentPage + 1}">다음</a>
+                            <a class="page-link" href="/mypage/point?page=${pointHistoryPage.currentPage + 1}">다음</a>
                         </li>
                     </c:if>
                 </ul>
@@ -70,5 +70,5 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/mypage/index.do" class="btn btn-outline-secondary">마이페이지로</a>
+    <a href="/mypage/index" class="btn btn-outline-secondary">마이페이지로</a>
 </div>

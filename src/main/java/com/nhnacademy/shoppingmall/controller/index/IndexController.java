@@ -1,27 +1,27 @@
 package com.nhnacademy.shoppingmall.controller.index;
 
-import com.nhnacademy.shoppingmall.common.constant.ApplicationConst;
-import com.nhnacademy.shoppingmall.common.mvc.annotation.RequestMapping;
-import com.nhnacademy.shoppingmall.common.mvc.controller.BaseController;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import javax.transaction.Transactional;
 import java.util.*;
 
 @Slf4j
-@RequestMapping(method = RequestMapping.Method.GET, value = {"/index.do"})
-@Transactional
-public class IndexController implements BaseController {
-    @Override
-    public String execute(HttpServletRequest req, HttpServletResponse resp) {
+@RequestMapping("/index")
+@Controller
+public class IndexController {
 
-        ProductService productService = (ProductService) req.getServletContext().getAttribute(ApplicationConst.PRODUCT_SERVICE);
+    @Autowired
+    private ProductService productService;
 
+    @GetMapping()
+    public String get(HttpServletRequest req) {
         String keyword = req.getParameter("keyword");
 
         List<Product> productList;

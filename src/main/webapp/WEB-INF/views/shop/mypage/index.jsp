@@ -21,16 +21,16 @@
 
     <div class="row g-3">
         <div class="col-md-4">
-            <a href="/mypage/orders.do" class="btn btn-outline-primary w-100 py-3">내 주문 목록</a>
+            <a href="/mypage/orders" class="btn btn-outline-primary w-100 py-3">내 주문 목록</a>
         </div>
         <div class="col-md-4">
-            <a href="/mypage/point.do" class="btn btn-outline-success w-100 py-3">포인트 이력</a>
+            <a href="/mypage/point" class="btn btn-outline-success w-100 py-3">포인트 이력</a>
         </div>
         <div class="col-md-4">
-            <a href="/mypage/address.do" class="btn btn-outline-secondary w-100 py-3">주소 관리</a>
+            <a href="/mypage/address" class="btn btn-outline-secondary w-100 py-3">주소 관리</a>
         </div>
         <div class="col-md-3">
-            <a href="/mypage/edit.do" class="btn btn-outline-warning w-100 py-3">회원정보 수정</a>
+            <a href="/mypage/edit" class="btn btn-outline-warning w-100 py-3">회원정보 수정</a>
         </div>
     </div>
     <c:if test="${not empty recentProductList}">
@@ -39,7 +39,7 @@
             <div class="row row-cols-2 row-cols-md-5 g-2">
                 <c:forEach var="recent" items="${recentProductList}">
                     <div class="col">
-                        <a href="/product.do?productId=${recent.productId}" class="text-decoration-none">
+                        <a href="/product?productId=${recent.productId}" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
                                 <img src="${empty recent.thumbnail ? '/resources/no-image.png' : recent.thumbnail}"
                                      class="card-img-top" style="height: 100px; object-fit: cover;">

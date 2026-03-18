@@ -11,7 +11,7 @@
 <div class="container">
     <h2 class="mb-4">카테고리 관리</h2>
 
-    <form action="/admin/category/add.do" method="post" class="d-flex gap-2 mb-4">
+    <form action="/admin/category/add" method="post" class="d-flex gap-2 mb-4">
         <input type="text" name="name" class="form-control" placeholder="카테고리명 입력" required>
         <button type="submit" class="btn btn-primary">등록</button>
     </form>
@@ -35,7 +35,7 @@
                         <td>${category.categoryId}</td>
                         <td>${category.name}</td>
                         <td>
-                            <form action="/admin/category/delete.do" method="post">
+                            <form action="/admin/category/delete" method="post">
                                 <input type="hidden" name="categoryId" value="${category.categoryId}">
                                 <button type="submit" class="btn btn-sm btn-danger">삭제</button>
                             </form>
@@ -47,5 +47,5 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/admin/index.do" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
+    <a href="/admin/index" class="btn btn-outline-secondary mt-3">관리자 메인으로</a>
 </div>

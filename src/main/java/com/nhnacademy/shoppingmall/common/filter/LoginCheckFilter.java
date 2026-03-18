@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 @Slf4j
-@WebFilter(urlPatterns = {"/mypage/*", "/cart.do", "/cart/*", "/order.do", "/order/*"})
+@WebFilter(urlPatterns = {"/mypage/*", "/cart", "/cart/*", "/order", "/order/*"})
 // 누구의 session으로 로그인 되어 있는지, point filter 하다가 나옴
 public class LoginCheckFilter extends HttpFilter {
     @Override
@@ -26,7 +26,7 @@ public class LoginCheckFilter extends HttpFilter {
         HttpSession session = req.getSession(false); // 기존 세션을 가져오되 없으면 새로 만들지 않음
 
         if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
-            res.sendRedirect(req.getContextPath() + "/login.do");
+            res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
         chain.doFilter(req, res);

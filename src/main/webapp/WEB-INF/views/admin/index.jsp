@@ -76,16 +76,16 @@
 
     <div class="row g-3">
         <div class="col-md-3">
-            <a href="/admin/product.do" class="btn btn-outline-primary w-100 py-3">상품 관리</a>
+            <a href="/admin/product" class="btn btn-outline-primary w-100 py-3">상품 관리</a>
         </div>
         <div class="col-md-3">
-            <a href="/admin/category.do" class="btn btn-outline-secondary w-100 py-3">카테고리 관리</a>
+            <a href="/admin/category" class="btn btn-outline-secondary w-100 py-3">카테고리 관리</a>
         </div>
         <div class="col-md-3">
-            <a href="/admin/order.do" class="btn btn-outline-warning w-100 py-3">주문 관리</a>
+            <a href="/admin/order" class="btn btn-outline-warning w-100 py-3">주문 관리</a>
         </div>
         <div class="col-md-3">
-            <a href="/admin/user.do" class="btn btn-outline-danger w-100 py-3">유저 관리</a>
+            <a href="/admin/user" class="btn btn-outline-danger w-100 py-3">유저 관리</a>
         </div>
     </div>
 
@@ -93,7 +93,7 @@
     <div class="card mt-4">
         <div class="card-header">포인트 적립 정책 변경</div>
         <div class="card-body">
-            <form action="/admin/point/policy.do" method="post" class="d-flex gap-2">
+            <form action="/admin/point/policy" method="post" class="d-flex gap-2">
                 <input type="number" name="rate" class="form-control" placeholder="적립률 입력 (예: 10 = 10%)" step="0.1" required>
                 <button type="submit" class="btn btn-primary">변경</button>
             </form>

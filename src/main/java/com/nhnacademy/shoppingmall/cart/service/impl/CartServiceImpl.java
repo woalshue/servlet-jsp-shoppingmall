@@ -9,8 +9,10 @@ import com.nhnacademy.shoppingmall.cart.repository.CartItemRepository;
 import com.nhnacademy.shoppingmall.cart.repository.CartRepository;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -18,18 +20,17 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
+@Service
 public class CartServiceImpl implements CartService {
 
-    private final CartRepository cartRepository;
-    private final CartItemRepository cartItemRepository;
+    @Autowired
+    private CartRepository cartRepository;
 
-    public CartServiceImpl(final CartRepository cartRepository, final CartItemRepository cartItemRepository) {
-        this.cartRepository = Objects.requireNonNull(cartRepository);
-        this.cartItemRepository = Objects.requireNonNull(cartItemRepository);
-    }
-
+    @Autowired
+    private CartItemRepository cartItemRepository;
 
     @Override
+    @Transactional
     public void addItem(String userId, int productId, int quantity) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new CartItemInvalidException("userId cannot be null or blank");
@@ -64,6 +65,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void updateItemQuantity(int cartItemId, int quantity) {
         if (cartItemId <= 0) {
             throw new CartItemInvalidException("cartItemId cannot be negative or zero");
@@ -74,6 +76,7 @@ public class CartServiceImpl implements CartService {
 
 
     @Override
+    @Transactional
     public void deleteItem(int cartItemId) {
         if (cartItemId <= 0) {
             throw new CartItemInvalidException("cartItemId cannot be negative or zero");
@@ -83,6 +86,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public CartResponse getCartItems(String userId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new CartItemInvalidException("userId cannot be null or blank");
@@ -107,6 +111,7 @@ public class CartServiceImpl implements CartService {
 
     // 해당 유저 카트 밀어버릴려고
     @Override
+    @Transactional
     public void clearCart(String userId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new CartItemInvalidException("userId cannot be null or blank");

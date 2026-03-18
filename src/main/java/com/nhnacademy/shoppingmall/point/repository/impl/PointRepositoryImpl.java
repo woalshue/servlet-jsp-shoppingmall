@@ -1,22 +1,29 @@
 package com.nhnacademy.shoppingmall.point.repository.impl;
 
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.point.domain.PointHistory;
 import com.nhnacademy.shoppingmall.point.exception.PointException;
 import com.nhnacademy.shoppingmall.point.repository.PointRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
+@Repository
 public class PointRepositoryImpl implements PointRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     @Override
     public int save(PointHistory pointHistory) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into point_histories (user_id, order_id, point, description, created_at) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -28,15 +35,16 @@ public class PointRepositoryImpl implements PointRepository {
 
             return psmt.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error("sql: {}, error: {}", sql, e.getMessage());
             throw new PointException("Error is occurred by saving point history: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public long totalCount(String userId) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from point_histories where user_id = ?";
 
         try (PreparedStatement psmt = connection.prepareStatement(sql);) {
@@ -48,9 +56,10 @@ public class PointRepositoryImpl implements PointRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error("sql: {}, error: {}", sql, e.getMessage());
             throw new PointException("Error is occurred by counting point history with user id: {}", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -58,7 +67,7 @@ public class PointRepositoryImpl implements PointRepository {
 
     @Override
     public Page<PointHistory> getPointHistoryList(String userId, int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from point_histories where user_id = ? order by created_at desc limit ?, ?"; // 최신 이력 위로 오도록 정렬
 
         List<PointHistory> pointHistories = new ArrayList<>();
@@ -87,9 +96,10 @@ public class PointRepositoryImpl implements PointRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error("sql: {}, error: {}", sql, e.getMessage());
             throw new PointException("Error is occurred by listing point history: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         // Page 객체에 담아서 리턴 (리스트, 전체 개수)

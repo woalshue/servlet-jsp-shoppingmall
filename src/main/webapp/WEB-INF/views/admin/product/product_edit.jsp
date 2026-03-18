@@ -11,7 +11,7 @@
 <div class="container">
     <h2 class="mb-4">상품 수정</h2>
 
-    <form action="/admin/product/edit.do" method="post">
+    <form action="/admin/product/edit" method="post">
         <input type="hidden" name="productId" value="${product.productId}">
 
         <div class="mb-3">
@@ -68,7 +68,7 @@
         </div>
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary" onclick="return validateCategory()">수정</button>
-            <a href="/admin/product.do" class="btn btn-outline-secondary">취소</a>
+            <a href="/admin/product" class="btn btn-outline-secondary">취소</a>
         </div>
 
         <script>

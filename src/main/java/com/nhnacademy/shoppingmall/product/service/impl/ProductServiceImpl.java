@@ -14,6 +14,9 @@ import com.nhnacademy.shoppingmall.product.repository.ProductCategoryRepository;
 import com.nhnacademy.shoppingmall.product.repository.ProductImageRepository;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
@@ -21,26 +24,24 @@ import java.util.Objects;
 /**
  * is_deleted : 0이 정상, 1이면 삭제된 상품
  */
+@Service
 public class ProductServiceImpl implements ProductService {
 
-    private final CategoryRepository categoryRepository;
-    private final ProductCategoryRepository productCategoryRepository;
-    private final ProductImageRepository productImageRepository;
-    private final ProductRepository productRepository;
+    @Autowired
+    private CategoryRepository categoryRepository;
 
-    public ProductServiceImpl(final CategoryRepository categoryRepository,
-                              final ProductCategoryRepository productCategoryRepository,
-                              final ProductImageRepository productImageRepository,
-                              final ProductRepository productRepository
-    ) {
-        this.categoryRepository = Objects.requireNonNull(categoryRepository);
-        this.productCategoryRepository = Objects.requireNonNull(productCategoryRepository);
-        this.productImageRepository = Objects.requireNonNull(productImageRepository);
-        this.productRepository = Objects.requireNonNull(productRepository);
-    }
+    @Autowired
+    private ProductCategoryRepository productCategoryRepository;
+
+    @Autowired
+    private ProductImageRepository productImageRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     // 상품 등록
     @Override
+    @Transactional
     public int saveProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
 
         if (Objects.isNull(product) || Objects.isNull(categoryIds) || Objects.isNull(imageUrls)) {
@@ -89,6 +90,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public int saveCategory(String name) {
         if (Objects.isNull(name) || name.isBlank()) {
             throw new CategoryInvalidException("name cannot be null or blank");
@@ -98,6 +100,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 상품 수정 (삭제 후 재등록)
     @Override
+    @Transactional
     public void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
         if (Objects.isNull(product) || Objects.isNull(categoryIds) || Objects.isNull(imageUrls)) {
             throw new ProductException("product OR categoryIds OR  imageUrls cannot be null");
@@ -146,6 +149,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 상품 삭제
     @Override
+    @Transactional
     public void deleteProduct(int productId) {
         // 상품의 상태만 삭제됨 으로 변경
         // 연결된 카테고리나 이미지는 이미지나 데이터 보존 위해 안 지움
@@ -157,6 +161,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 상품 전체 목록 페이징하여 가져옴
     @Override
+    @Transactional
     public Page<Product> getProducts(int page, int pageSize) {
         if (page <= 0) {
             throw new ProductInvalidException("productId cannot be negative or zero");
@@ -169,6 +174,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 요구사항 - 검색 시 카테고리는 전체로 간주
     @Override
+    @Transactional
     public Page<Product> searchProducts(String name, int page, int pageSize) {
         if (Objects.isNull(name) || name.isBlank()) {
             throw new ProductInvalidException("name cannot be null or blank");
@@ -184,6 +190,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 상품 기본 정보 조회
     @Override
+    @Transactional(readOnly = true)
     public Product getProduct(int productId) {
         if (productId <= 0) {
             throw new ProductInvalidException("productId cannot be negative or zero");
@@ -192,6 +199,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public List<Category> getProductCategories(int productId) {
         if (productId <= 0) {
             throw new ProductInvalidException("productId cannot be negative or zero");
@@ -201,6 +209,7 @@ public class ProductServiceImpl implements ProductService {
 
     // 해당 상품의 이미지 리스트 조회
     @Override
+    @Transactional
     public List<ProductImage> getProductImageList(int productId) {
         if (productId <= 0) {
             throw new ProductInvalidException("productId cannot be negative or zero");
@@ -209,6 +218,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public int updateProductStock(int productId, int quantity) {
         if (productId <= 0) {
             throw new ProductInvalidException("productId cannot be negative or zero");
@@ -217,21 +227,25 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public List<Product> getProductList() {
         return productRepository.findAllProduct();
     }
 
     @Override
+    @Transactional
     public long totalCount() {
         return productRepository.totalCount();
     }
 
     @Override
+    @Transactional
     public List<Category> getCategories() {
         return categoryRepository.getCategories();
     }
 
     @Override
+    @Transactional
     public int deleteCategory(int categoryId) {
         if (categoryId <= 0) {
             throw new CategoryInvalidException("categoryId cannot be negative or zero");
@@ -245,6 +259,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public List<Product> searchProductsByKeyword(String keyword) {
         if (Objects.isNull(keyword) || keyword.isBlank()) {
             throw new ProductInvalidException("keyword cannot be null OR blank");

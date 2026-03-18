@@ -7,22 +7,25 @@ import com.nhnacademy.shoppingmall.address.excpetion.AddressTableException;
 import com.nhnacademy.shoppingmall.address.repository.AddressRepository;
 import com.nhnacademy.shoppingmall.address.service.AddressService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 @Slf4j
+@Service
 public class AddressServiceImpl implements AddressService {
 
-    private final AddressRepository addressRepository;
+    @Autowired
+    private AddressRepository addressRepository;
 
-    public AddressServiceImpl(AddressRepository addressRepository) {
-        this.addressRepository = Objects.requireNonNull(addressRepository, "addressRepository cannot be null");
-    }
 
     // 주소 등록 (등록된 address_id 키 리턴)
     @Override
+    @Transactional
     public int registerAddress(Address address) {
         if (Objects.isNull(address.getUserId()) || Objects.isNull(address.getAddressName())) {
             throw new AddressInvalidException("userId OR addressName is NULL");
@@ -33,6 +36,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional
     public void modifyAddress(int addressId, String userId, String addressName) {
         if (addressId < 0) {
             throw new AddressInvalidException("addressId cannot be null");
@@ -50,6 +54,7 @@ public class AddressServiceImpl implements AddressService {
 
     // 특정 주소 하나 삭제
     @Override
+    @Transactional
     public void removeAddress(int addressId, String userId) {
         if (addressId < 0) {
             throw new AddressInvalidException("addressId cannot be null");
@@ -63,6 +68,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional
     public void terminateAllAddress(String userId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new AddressInvalidException("userId cannot be null or blank");
@@ -73,6 +79,7 @@ public class AddressServiceImpl implements AddressService {
 
     // 특정 주소 하나 조회
     @Override
+    @Transactional
     public Address getAddress(int addressId) {
         if (addressId < 0) {
             throw new AddressInvalidException("addressId cannot be null");
@@ -83,6 +90,7 @@ public class AddressServiceImpl implements AddressService {
 
     // 특정 유저 한 놈의 모든 주소 조회
     @Override
+    @Transactional
     public List<Address> getUserAddresses(String userId) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new AddressInvalidException("userId cannot be null or blank");

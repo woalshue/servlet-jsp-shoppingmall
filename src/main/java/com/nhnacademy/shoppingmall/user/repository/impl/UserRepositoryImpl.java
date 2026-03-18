@@ -1,15 +1,17 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
-import com.nhnacademy.shoppingmall.user.exception.UserTableException;
-import com.nhnacademy.shoppingmall.common.mvc.transaction.DbConnectionThreadLocal;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.exception.UserTableException;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.stereotype.Repository;
 
+import javax.sql.DataSource;
 import java.sql.*;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,16 +25,19 @@ import java.util.Optional;
  * //todo#3-6, 마지막 로그인 시간 업데이트, executeUpdate()을 반환합니다.
  * //todo#3-7 userId와 일치하는 회원의 count를 반환합니다.
  */
-
 @Slf4j
+@Repository
 public class UserRepositoryImpl implements UserRepository {
+
+    @Autowired
+    private DataSource dataSource;
 
     private static final String SQL_LOG_FORMAT = "sql: {}, error: {}";
 
     @Override
     public Optional<User> findByUserIdAndUserPassword(String userId, String userPassword) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at, is_deleted from users where user_id = ? and user_password = ? and is_deleted = 0;";  // 비밀번호 해쉬(Bcrypt)
 
         log.debug("sql:{}", sql);
@@ -46,9 +51,10 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to find user by id and password", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return Optional.empty();
     }
@@ -56,7 +62,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findById(String userId) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at, is_deleted from users where user_id = ? and is_deleted = 0;";
 
         log.debug("sql:{}", sql);
@@ -69,9 +75,10 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to find user by id", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return Optional.empty();
     }
@@ -79,7 +86,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int save(User user) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "insert into users(user_id, user_name, user_password, user_birth, user_auth, user_point, created_at, latest_login_at) values (?, ?, ?, ?, ?, ?, ?, ?);";
 
         log.debug("sql:{}", sql);
@@ -97,16 +104,17 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to save user: %s".formatted(e.getClass().getName()), e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int deleteByUserId(String userId) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set is_deleted = 1 where user_id = ?";
 
         log.debug("sql:{}", sql);
@@ -117,16 +125,17 @@ public class UserRepositoryImpl implements UserRepository {
 
             return ps.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to delete user with id", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public int update(User user) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set user_name = ?, user_password = ?, user_birth = ?, user_auth = ?, user_point = ? where user_id = ? and is_deleted = 0;";
 
         log.debug("sql:{}", sql);
@@ -141,15 +150,17 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update user", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     @Override
     public void updateUser(String userId, String userName, String userPassword) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set user_name = ?, user_password = ? where user_id = ?";
 
         try(PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -160,9 +171,10 @@ public class UserRepositoryImpl implements UserRepository {
             ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e);
             throw new UserTableException("Error is occurred by updating user: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
@@ -170,7 +182,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateLatestLoginAtByUserId(String userId, LocalDateTime latestLoginAt) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set latest_login_at = ? where user_id = ? and is_deleted = 0";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -179,16 +191,16 @@ public class UserRepositoryImpl implements UserRepository {
             return ps.executeUpdate();
 
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update Latest Login", e);
         }
+
     }
 
     @Override
     public int countByUserId(String userId) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from users where user_id = ? and is_deleted = 0";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -199,7 +211,6 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to count user with id", e);
         }
@@ -209,7 +220,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public int updateUserPoint(String userId, int point) {
 
-        Connection connection = DbConnectionThreadLocal.getConnection();
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set user_point = user_point + ? where user_id = ? AND users.user_point + ? >= 0 AND is_deleted = 0;";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -219,16 +230,18 @@ public class UserRepositoryImpl implements UserRepository {
 
             return ps.executeUpdate();
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update user point", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
 
     // active 유저 전체 카운트
     @Override
     public long totalCount() {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select count(*) from users where is_deleted = 0";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -238,9 +251,10 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by count alive users: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return 0l;
@@ -249,7 +263,9 @@ public class UserRepositoryImpl implements UserRepository {
     // 소프트삭제 되었든 안 되었든 다 가져오는 거
     @Override
     public Page<User> findAllUsers(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
         String sql = "select * from users limit ? offset ?";
         String countSql = "select count(*) from users";
 
@@ -278,9 +294,10 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by finding all users", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(users, totalCount, page, pageSize);
@@ -289,7 +306,8 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Page<User> findAllUsersActive(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from users where is_deleted = 0 limit ? offset ?";
         String countSql = "select count(*) from users where is_deleted = 0";
 
@@ -316,16 +334,19 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by finding Active users", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
+
         return new Page<>(users, totalcount, page, pageSize);
     }
 
     @Override
     public Page<User> findAllUsersDeleted(int page, int pageSize) {
-        Connection connection = DbConnectionThreadLocal.getConnection();
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select * from users where is_deleted = 1 limit ? offset ?";
         String countSql = "select count(*) from users where is_deleted = 1";
 
@@ -352,10 +373,12 @@ public class UserRepositoryImpl implements UserRepository {
                 }
             }
         } catch (SQLException e) {
-            DbConnectionThreadLocal.setSqlError(true);
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by finding Active users", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
+
         return new Page<>(users, totalcount, page, pageSize);
     }
 

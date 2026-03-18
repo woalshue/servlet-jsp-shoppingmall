@@ -35,7 +35,7 @@
                         <td><fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/>P</td>
                         <td>${order.status}</td>
                         <td>
-                            <a href="/order/order_detail.do?orderId=${order.orderId}"
+                            <a href="/order/order_detail?orderId=${order.orderId}"
                                class="btn btn-sm btn-outline-primary">상세보기</a>
                         </td>
                     </tr>
@@ -48,17 +48,17 @@
                 <ul class="pagination justify-content-center">
                     <c:if test="${orderPage.currentPage > 1}">
                         <li class="page-item">
-                            <a class="page-link" href="/mypage/orders.do?page=${orderPage.currentPage - 1}">이전</a>
+                            <a class="page-link" href="/mypage/orders?page=${orderPage.currentPage - 1}">이전</a>
                         </li>
                     </c:if>
                     <c:forEach begin="1" end="${orderPage.totalPage}" var="i">
                         <li class="page-item ${orderPage.currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="/mypage/orders.do?page=${i}">${i}</a>
+                            <a class="page-link" href="/mypage/orders?page=${i}">${i}</a>
                         </li>
                     </c:forEach>
                     <c:if test="${orderPage.currentPage < orderPage.totalPage}">
                         <li class="page-item">
-                            <a class="page-link" href="/mypage/orders.do?page=${orderPage.currentPage + 1}">다음</a>
+                            <a class="page-link" href="/mypage/orders?page=${orderPage.currentPage + 1}">다음</a>
                         </li>
                     </c:if>
                 </ul>
@@ -66,5 +66,5 @@
         </c:otherwise>
     </c:choose>
 
-    <a href="/mypage/index.do" class="btn btn-outline-secondary">마이페이지로</a>
+    <a href="/mypage/index" class="btn btn-outline-secondary">마이페이지로</a>
 </div>

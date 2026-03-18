@@ -12,35 +12,35 @@ import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
 @Slf4j
+@Service
 public class OrderServiceImpl implements OrderService {
 
-    private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
+    @Autowired
+    private OrderRepository orderRepository;
 
-    private final UserService userService;
-    private final ProductService productService;
-    private final PointService pointService;
+    @Autowired
+    private OrderItemRepository orderItemRepository;
 
-    public OrderServiceImpl(OrderRepository orderRepository,
-                            OrderItemRepository orderItemRepository,
-                            UserService userService,
-                            ProductService productService,
-                            PointService pointService) {
+    @Autowired
+    private UserService userService;
 
-        this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
-        this.userService = userService;
-        this.productService = productService;
-        this.pointService = pointService;
-    }
+    @Autowired
+    private ProductService productService;
+
+    @Autowired
+    private PointService pointService;
 
     @Override
+    @Transactional
     public int saveOrder(String userId, String deliveryAddress, List<OrderItem> items) {
 
         if (Objects.isNull(userId) || userId.isBlank()) {
@@ -103,6 +103,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public int updateStatus(int orderId, Order.Status status) {
         if (orderId <= 0) {
             throw new OrderInvalidException("orderId cannot be negative or zero");
@@ -114,7 +115,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = this.getOrder(orderId);
 
-        if(Objects.isNull(order)) {
+        if (Objects.isNull(order)) {
             throw new OrderNotFoundException("order is null");
         }
 
@@ -139,6 +140,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Order getOrder(int orderId) {
         if (orderId <= 0) {
             throw new OrderInvalidException("orderId cannot be negative or zero");
@@ -148,6 +150,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<Order> getMyOrders(String userId, int page, int pageSize) {
         if (Objects.isNull(userId) || userId.isBlank()) {
             throw new OrderInvalidException("userId cannot be null");
@@ -162,6 +165,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<Order> getTotalOrders(int page, int pageSize) {
         if (page <= 0) {
             throw new OrderInvalidException("page cannot be negative or zero");
@@ -173,6 +177,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<Order> getActiveUserOrders(int page, int pageSize) {
         if (page <= 0) {
             throw new OrderInvalidException("page cannot be negative or zero");
@@ -184,6 +189,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<Order> getDeletedUserOrders(int page, int pageSize) {
         if (page <= 0) {
             throw new OrderInvalidException("page cannot be negative or zero");
@@ -195,6 +201,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public List<OrderItem> getOrderItems(int orderId) {
         if (orderId <= 0) {
             throw new OrderInvalidException("orderId cannot be negative or zero");
@@ -204,30 +211,35 @@ public class OrderServiceImpl implements OrderService {
         this.orderRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("invalid orderId"));
 
-       return this.orderItemRepository.findAllByOrderId(orderId);
+        return this.orderItemRepository.findAllByOrderId(orderId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public long totalCount() {
         return orderRepository.totalCount();
     }
 
     @Override
+    @Transactional
     public long confirmedTotalCount() {
         return orderRepository.confirmedTotalCount();
     }
 
     @Override
+    @Transactional
     public long shippingTotalCount() {
         return orderRepository.shippingTotalCount();
     }
 
     @Override
+    @Transactional
     public long deliveredTotalCount() {
         return orderRepository.deliveredTotalCount();
     }
 
     @Override
+    @Transactional
     public long cancelledTotalCount() {
         return orderRepository.cancelledTotalCount();
     }

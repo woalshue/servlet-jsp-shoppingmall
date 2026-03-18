@@ -38,7 +38,7 @@
                                 수정
                             </button>
                                 <%-- 삭제 폼 --%>
-                            <form action="/mypage/address/delete.do" method="post">
+                            <form action="/mypage/address/delete" method="post">
                                 <input type="hidden" name="addressId" value="${address.addressId}">
                                 <button type="submit" class="btn btn-sm btn-danger">삭제</button>
                             </form>
@@ -64,7 +64,7 @@
                     <h5 class="modal-title">주소 추가</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <form action="/mypage/address/save.do" method="post">
+                <form action="/mypage/address/save" method="post">
                     <div class="modal-body">
                         <input type="text" name="addressName" class="form-control" placeholder="주소를 입력해주세요." required>
                     </div>
@@ -85,7 +85,7 @@
                     <h5 class="modal-title">주소 수정</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <form action="/mypage/address/update.do" method="post">
+                <form action="/mypage/address/update" method="post">
                     <div class="modal-body">
                         <input type="hidden" name="addressId" id="updateAddressId">
                         <input type="text" name="addressName" id="updateAddressName"
@@ -109,5 +109,5 @@
         });
     </script>
 
-    <a href="/mypage/index.do" class="btn btn-outline-secondary mt-3">마이페이지로</a>
+    <a href="/mypage/index" class="btn btn-outline-secondary mt-3">마이페이지로</a>
 </div>

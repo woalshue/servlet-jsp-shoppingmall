@@ -53,5 +53,5 @@
         </tfoot>
     </table>
 
-    <a href="/mypage/orders.do" class="btn btn-outline-secondary">주문 목록으로</a>
+    <a href="/mypage/orders" class="btn btn-outline-secondary">주문 목록으로</a>
 </div>

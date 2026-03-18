@@ -27,7 +27,7 @@
                     <p class="card-text text-truncate">${product.description}</p>
                     <div class="d-flex justify-content-between align-items-center">
                         <strong><fmt:formatNumber value="${product.price}" pattern="#,###"/>P</strong>
-                        <a href="/product.do?productId=${product.productId}"
+                        <a href="/product?productId=${product.productId}"
                            class="btn btn-sm btn-outline-primary">상세보기</a>
                     </div>
                 </div>
@@ -43,7 +43,7 @@
             <div class="row row-cols-2 row-cols-md-5 g-2">
                 <c:forEach var="recent" items="${recentProductList}">
                     <div class="col">
-                        <a href="/product.do?productId=${recent.productId}" class="text-decoration-none">
+                        <a href="/product?productId=${recent.productId}" class="text-decoration-none">
                             <div class="card shadow-sm h-100">
                                 <img src="${empty recent.thumbnail ? '/resources/no-image.png' : recent.thumbnail}"
                                      class="card-img-top" style="height: 100px; object-fit: cover;">
