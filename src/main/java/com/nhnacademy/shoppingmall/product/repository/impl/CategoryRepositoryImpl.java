@@ -68,7 +68,6 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         } finally {
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
-
     }
 
     @Override

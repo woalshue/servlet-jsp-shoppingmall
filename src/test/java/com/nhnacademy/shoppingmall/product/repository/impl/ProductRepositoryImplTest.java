@@ -1,0 +1,121 @@
+package com.nhnacademy.shoppingmall.product.repository.impl;
+
+import static org.junit.jupiter.api.Assertions.*;
+import com.nhnacademy.shoppingmall.common.mvc.config.RootConfig;
+import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = {
+        RootConfig.class
+})
+@Transactional
+public class ProductRepositoryImplTest {
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @BeforeEach
+    void setUp() {
+        for (int i = 0; i < 3; i++) {
+            productRepository.save(new Product("productTemp" + i, "설명", 10000, "썸네일", 100, "제조사"));
+        }
+    }
+
+    @Test
+    @DisplayName("save")
+    void saveTest() {
+        int result = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        assertTrue(result > 0);
+    }
+
+    @Test
+    @DisplayName("findById")
+    void findByIdTest() {
+        int result = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        Optional<Product> found = productRepository.findById(result);
+        assertEquals(found.get().getProductName(), "productTemp");
+    }
+
+    @Test
+    @DisplayName("totalCount")
+    void totalCountTest() {
+        long before = productRepository.totalCount();
+        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        long after = productRepository.totalCount();
+        assertEquals(before + 1l, after);
+    }
+
+    @Test
+    @DisplayName("findByProductName")
+    void findByProductNameTest() {
+        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        Page<Product> resultPage = productRepository.findByProductName("productTemp", 1, 2);
+        List<Product> products = resultPage.getContent();
+        boolean isKeyMatch = products.stream().allMatch(p -> p.productName().contains("productTemp"));
+        assertTrue(isKeyMatch);
+    }
+
+    @Test
+    @DisplayName("findAll")
+    void findAllTest() {
+        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        Page<Product> resultPage = productRepository.findByProductName("productTemp", 1, 2);
+        List<Product> products = resultPage.getContent();
+        boolean isKeyMatch = products.stream().allMatch(p -> p.productName().contains("productTemp"));
+        assertTrue(isKeyMatch);
+    }
+
+    @Test
+    @DisplayName("update")
+    void updateTest() {
+        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        int result = productRepository.update(new Product("productTemp1", "설명", 10000, "썸네일", 100, "제조사"));
+        assertEquals(1 , result);
+    }
+
+    @Test
+    @DisplayName("updateStock")
+    void updateStockTest() {
+        int id = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        productRepository.updateStock(id, 100);
+        Optional<Product> product = productRepository.findById(id);
+        assertEquals(product.get().stock(), 200);
+    }
+
+    @Test
+    @DisplayName("delete")
+    void deleteTest() {
+        int id = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        int result = productRepository.delete(id);
+        assertEquals(1, result);
+        Optional<Product> product = productRepository.findById(id);
+        assertTrue(product.isEmpty());
+    }
+
+    @Test
+    @DisplayName("findStockByProductId")
+    void findStockByProductIdTest() {
+        int id = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        int result = productRepository.findStockByProductId(id);
+        assertEquals(100, result);
+    }
+
+    @Test
+    @DisplayName("findAllProduct")
+    void findAllProductTest() {
+
+    }
+}

@@ -53,7 +53,6 @@ public class ProductRepositoryImpl implements ProductRepository {
         } finally {
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
-
     }
 
     @Override

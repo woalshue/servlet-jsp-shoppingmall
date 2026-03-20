@@ -345,3 +345,5 @@ ALTER TABLE nhn_academy_46.product_categories
 select * from orders order by created_at desc;
 
 select * from point_histories order by created_at;
+
+

@@ -195,6 +195,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update Latest Login", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
     }
@@ -215,6 +217,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to count user with id", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return 0;
     }
@@ -418,6 +422,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by find ROLE_USER", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
         return new Page<>(users, totalcount, page, pageSize);
@@ -454,6 +460,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Error is occurred by find ROLE_ADMIN", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return new Page<>(users, totalCount, page, pageSize);
     }

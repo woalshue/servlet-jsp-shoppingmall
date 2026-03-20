@@ -116,24 +116,12 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public Page<User> getRoleUser(int page, int pageSize) {
-        if (page <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return this.userRepository.findRoleUsers(page, pageSize);
     }
 
     @Override
     @Transactional
     public Page<User> getRoleAdmin(int page, int pageSize) {
-        if (page <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return userRepository.findRoleAdmin(page, pageSize);
     }
 
