@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
         RootConfig.class
 })
 @Transactional
-public class PointRepositoryImplTest {
+class PointRepositoryImplTest {
 
     @Autowired
     private PointRepository pointRepository;

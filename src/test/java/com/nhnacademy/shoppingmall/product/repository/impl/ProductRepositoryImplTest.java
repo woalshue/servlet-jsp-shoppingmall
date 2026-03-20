@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.nhnacademy.shoppingmall.common.mvc.config.RootConfig;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.repository.CategoryRepository;
+import com.nhnacademy.shoppingmall.product.repository.ProductCategoryRepository;
 import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +16,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,12 +30,11 @@ public class ProductRepositoryImplTest {
     @Autowired
     private ProductRepository productRepository;
 
-    @BeforeEach
-    void setUp() {
-        for (int i = 0; i < 3; i++) {
-            productRepository.save(new Product("productTemp" + i, "설명", 10000, "썸네일", 100, "제조사"));
-        }
-    }
+    @Autowired
+    private ProductCategoryRepository productCategoryRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     @Test
     @DisplayName("save")
@@ -81,8 +83,9 @@ public class ProductRepositoryImplTest {
     @Test
     @DisplayName("update")
     void updateTest() {
-        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
-        int result = productRepository.update(new Product("productTemp1", "설명", 10000, "썸네일", 100, "제조사"));
+        int id = productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        LocalDateTime dateTime = productRepository.findById(id).get().createdAt();
+        int result = productRepository.update(new Product(id,"productTemp1", "설명", 10000, "썸네일",  100, dateTime, "제조사"));
         assertEquals(1 , result);
     }
 
@@ -116,6 +119,38 @@ public class ProductRepositoryImplTest {
     @Test
     @DisplayName("findAllProduct")
     void findAllProductTest() {
+        List<Product> productFirst = productRepository.findAllProduct();
+        int beforeSize = productFirst.size();
+        productRepository.save(new Product("productTemp", "설명", 10000, "썸네일", 100, "제조사"));
+        List<Product> productSecond = productRepository.findAllProduct();
+        int afterSize = productSecond.size();
+        assertEquals(beforeSize + 1, afterSize);
+    }
 
+    @Test
+    @DisplayName("findByProductName")
+    void findByProductNameKeywordTest() {
+        productRepository.save(new Product("uniqueTestXyz123", "설명", 10000, "썸네일", 100, "제조사"));
+        List<Product> products = productRepository.findByProductName("uniqueTestXyz123");
+        assertFalse(products.isEmpty());
+        assertEquals("uniqueTestXyz123", products.get(0).productName());
+    }
+
+    @Test
+    @DisplayName("findByCategory")
+    void findByCategoryTest() {
+        int categoryId = categoryRepository.save("testCategory");
+        int productId = productRepository.save(new Product("categoryTestProduct", "설명", 10000, "썸네일", 100, "제조사"));
+        productCategoryRepository.save(productId, categoryId);
+        Page<Product> productPage = productRepository.findByCategory(categoryId, 1, 10);
+        assertFalse(productPage.getContent().isEmpty());
+    }
+
+    @Test
+    @DisplayName("getStockForUpdate")
+    void getStockForUpdateTest() {
+        int productId = productRepository.save(new Product("categoryTestProduct", "설명", 10000, "썸네일", 100, "제조사"));
+        int stock = productRepository.getStockForUpdate(productId);
+        assertEquals(100, stock);
     }
 }
