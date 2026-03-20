@@ -18,11 +18,11 @@ public interface CartItemRepository {
     Optional<CartItem> findByCartIdAndProductId(int cartId, int productId);
 
     // 특정 상품 수량 변경하기
-    int updateQuantity(int cartItemId, int quantity);
+    int updateQuantity(String userId, int cartItemId, int quantity);
 
     // 특정 상품 삭제
-    int delete(int cartItemId);
+    int delete(String userId, int cartItemId);
 
     // 장바구니 비우기
-    int deleteAllByCartId(int cartId);
+    int deleteAllByCartId(String userId);
 }

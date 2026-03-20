@@ -1,9 +1,11 @@
 package com.nhnacademy.shoppingmall.user.repository.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.product.exception.productexception.ProductTableException;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.exception.UserTableException;
 import com.nhnacademy.shoppingmall.user.repository.UserRepository;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.datasource.DataSourceUtils;
@@ -163,7 +165,7 @@ public class UserRepositoryImpl implements UserRepository {
         Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "update users set user_name = ?, user_password = ? where user_id = ?";
 
-        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, userName);
             ps.setString(2, userPassword);
             ps.setString(3, userId);
@@ -193,6 +195,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to update Latest Login", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
     }
@@ -213,6 +217,8 @@ public class UserRepositoryImpl implements UserRepository {
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new UserTableException("Failed to count user with id", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         }
         return 0;
     }
@@ -266,7 +272,7 @@ public class UserRepositoryImpl implements UserRepository {
 
         Connection connection = DataSourceUtils.getConnection(dataSource);
 
-        String sql = "select * from users limit ? offset ?";
+        String sql = "select * from users order by created_at desc limit ? offset ?";
         String countSql = "select count(*) from users";
 
         List<User> users = new ArrayList<>();
@@ -275,7 +281,7 @@ public class UserRepositoryImpl implements UserRepository {
         try {
             try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
                 try (ResultSet rsCount = psCount.executeQuery()) {
-                    if(rsCount.next()) {
+                    if (rsCount.next()) {
                         totalCount = rsCount.getLong(1);
                     }
                 }
@@ -288,7 +294,7 @@ public class UserRepositoryImpl implements UserRepository {
                 ps.setInt(2, offset);
 
                 try (ResultSet rs = ps.executeQuery()) {
-                    while(rs.next()) {
+                    while (rs.next()) {
                         users.add(mapToUser(rs));
                     }
                 }
@@ -308,15 +314,15 @@ public class UserRepositoryImpl implements UserRepository {
     public Page<User> findAllUsersActive(int page, int pageSize) {
 
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "select * from users where is_deleted = 0 limit ? offset ?";
+        String sql = "select * from users where is_deleted = 0 order by created_at desc limit ? offset ?";
         String countSql = "select count(*) from users where is_deleted = 0";
 
         List<User> users = new ArrayList<>();
         long totalcount = 0;
 
         try {
-            try(PreparedStatement psCount = connection.prepareStatement(countSql)) {
-                try(ResultSet rsCount = psCount.executeQuery()){
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try (ResultSet rsCount = psCount.executeQuery()) {
                     if (rsCount.next()) {
                         totalcount = rsCount.getLong(1);
                     }
@@ -327,7 +333,7 @@ public class UserRepositoryImpl implements UserRepository {
 
                 ps.setInt(1, pageSize);
                 ps.setInt(2, offset);
-                try(ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         users.add(mapToUser(rs));
                     }
@@ -347,15 +353,15 @@ public class UserRepositoryImpl implements UserRepository {
     public Page<User> findAllUsersDeleted(int page, int pageSize) {
 
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "select * from users where is_deleted = 1 limit ? offset ?";
+        String sql = "select * from users where is_deleted = 1 order by created_at desc limit ? offset ?";
         String countSql = "select count(*) from users where is_deleted = 1";
 
         List<User> users = new ArrayList<>();
         long totalcount = 0;
 
         try {
-            try(PreparedStatement psCount = connection.prepareStatement(countSql)) {
-                try(ResultSet rsCount = psCount.executeQuery()){
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try (ResultSet rsCount = psCount.executeQuery()) {
                     if (rsCount.next()) {
                         totalcount = rsCount.getLong(1);
                     }
@@ -366,7 +372,7 @@ public class UserRepositoryImpl implements UserRepository {
 
                 ps.setInt(1, pageSize);
                 ps.setInt(2, offset);
-                try(ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         users.add(mapToUser(rs));
                     }
@@ -382,6 +388,83 @@ public class UserRepositoryImpl implements UserRepository {
         return new Page<>(users, totalcount, page, pageSize);
     }
 
+    @Override
+    public Page<User> findRoleUsers(int page, int pageSize) {
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+        String countSql = "select count(*) from users where user_auth = 'ROLE_USER'";
+        String sql = "select * from users where user_auth = 'ROLE_USER' order by created_at limit ? offset ?";
+
+        List<User> users = new ArrayList<>();
+        long totalcount = 0;
+
+        try {
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                try (ResultSet rsCount = psCount.executeQuery()) {
+                    if (rsCount.next()) {
+                        totalcount = rsCount.getLong(1);
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(mapToUser(rs));
+                    }
+                }
+
+            }
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by find ROLE_USER", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
+
+        return new Page<>(users, totalcount, page, pageSize);
+    }
+
+    @Override
+    public Page<User> findRoleAdmin(int page, int pageSize) {
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+        String countSql = "select  count(*) from users where user_auth = 'ROLE_ADMIN'";
+        String sql = "select * from users where user_auth = 'ROLE_ADMIN' order by created_at limit ? offset ?";
+
+        List<User> users = new ArrayList<>();
+        long totalCount = 0;
+        try {
+            try (PreparedStatement ps = connection.prepareStatement(countSql)) {
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        totalCount = rs.getLong(1);
+                    }
+                }
+            }
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, pageSize);
+                ps.setInt(2, offset);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(mapToUser(rs));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new UserTableException("Error is occurred by find ROLE_ADMIN", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
+        return new Page<>(users, totalCount, page, pageSize);
+    }
 
     private User mapToUser(ResultSet rs) throws SQLException {
 

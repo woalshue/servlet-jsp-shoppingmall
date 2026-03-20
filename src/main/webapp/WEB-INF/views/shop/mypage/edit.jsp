@@ -30,7 +30,7 @@
     </div>
     <div class="mb-3">
       <label class="form-label">가입일</label>
-      <input type="text" class="form-control" value="${user.createdAt}" disabled>
+      <input type="text" class="form-control" value="${user.createdAt.toString().substring(0, 19).replace('T', ' ')}" disabled>
     </div>
 
     <div class="d-flex gap-2 mt-4">

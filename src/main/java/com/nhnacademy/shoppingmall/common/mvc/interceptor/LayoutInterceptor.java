@@ -21,19 +21,25 @@ public class LayoutInterceptor implements HandlerInterceptor {
         }
 
         // 컨트롤러가 리턴한 viewName 가져옴
-        // 예) shop/main/index, admin/product/products 여기서부터내이리...ㅇㄹㅁㄴㄹㅁㄴ,ㄹㄴㄹㄴ
+        // 예) shop/main/index, admin/product/products
         String viewName = modelAndView.getViewName();
+
+        // 가져온 viewName이 널이거나, 리다이렉트면 -> 레이아웃 필요없으니 그냥 통과
         if (Objects.isNull(viewName) || viewName.startsWith("redirect:")) {
             return;
         }
 
+        // layout_content_holder = "/WEB-INF/views/shop/main/index.jsp 이런식으로 됨
+        // shop.jsp에서 <jsp:include page="${layout_content_holder}"/> 로 이 경로를 인클루드함
         String contentPath = "/WEB-INF/views/" + viewName + ".jsp";
         modelAndView.addObject("layout_content_holder", contentPath);
 
+        // 컨트롤러가 shop/main/index 반환했지만, 실제로는 layout/shop = shop.jsp가 렌더링되고,
+        // shop.jsp 안에서 layout_content_holder로 index.jsp를 인클루드 하는 구조
         if (viewName.contains("admin")) {
-            modelAndView.setViewName("layout/admin");
+            modelAndView.setViewName("layout/admin"); // admin.jsp로 감싸기
         } else {
-            modelAndView.setViewName("layout/shop");
+            modelAndView.setViewName("layout/shop"); // shop.jsp로 감싸기
         }
     }
 }

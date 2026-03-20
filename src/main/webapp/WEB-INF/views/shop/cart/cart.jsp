@@ -84,16 +84,30 @@
                                     <label class="form-label">배송지 선택</label>
                                     <c:choose>
                                         <c:when test="${not empty userAddresses}">
-                                            <select name="deliveryAddress" class="form-select mb-2">
+
+                                            <select id="addressSelect" class="form-select mb-2">
+
+                                                <option value="">저장된 주소 선택</option>
                                                 <c:forEach var="address" items="${userAddresses}">
                                                     <option value="${address.addressName}">${address.addressName}</option>
-                                                </c:forEach>
+                                                  </c:forEach>
+
                                             </select>
                                             <small class="text-muted">또는 직접 입력</small>
+                                            <input type="text" id="directAddress" class="form-control mt-2"
+                                                   placeholder="배송지를 직접 입력해주세요.">
+
+                                            <input type="hidden" name="deliveryAddress" id="finalAddress">
+
+                                            <script>
+                                                document.querySelector('form[action="/order"]').addEventListener('submit', function () {
+                                                    const direct = document.getElementById('directAddress').value.trim();
+                                                    const select = document.getElementById('addressSelect').value;
+                                                    document.getElementById('finalAddress').value = direct || select;
+                                                });
+                                            </script>
                                         </c:when>
                                     </c:choose>
-                                    <input type="text" name="deliveryAddress" class="form-control mt-2"
-                                           placeholder="배송지를 직접 입력해주세요.">
                                 </div>
                                 <p class="text-muted">총 결제 포인트:
                                     <strong><fmt:formatNumber value="${cartResponse.grandTotal}"
@@ -117,3 +131,16 @@
         alert('포인트가 부족합니다.');
     </script>
 </c:if>
+
+<c:if test="${param.error eq 'outOfStock'}">
+    <script>
+        alert('재고가 부족합니다.');
+    </script>
+</c:if>
+
+<c:if test="${param.error eq 'orderFailed'}">
+    <script>
+        alert('주문 처리에 실패했습니다.');
+    </script>
+</c:if>
+

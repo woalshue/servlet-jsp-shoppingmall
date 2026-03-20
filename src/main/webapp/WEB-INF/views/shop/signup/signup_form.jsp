@@ -1,5 +1,6 @@
 <%-- /WEB-INF/views/shop/signup/signup_form.jsp --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <div class="container mt-5">
     <div class="row justify-content-center">
@@ -45,3 +46,15 @@
         </div>
     </div>
 </div>
+
+<c:if test="${param.error eq 'duplicate'}">
+    <script>
+        alert('이미 존재하는 아이디입니다.');
+    </script>
+</c:if>
+
+<c:if test="${param.error eq 'invalid'}">
+    <script>
+        alert('모든 항목을 입력해주세요.');
+    </script>
+</c:if>

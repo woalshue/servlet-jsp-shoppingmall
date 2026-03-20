@@ -67,6 +67,10 @@ public class AdminOrderController {
             throw new OrderInvalidException("Invalid number format");
         }
 
+        if (orderId <= 0) {
+            throw new OrderInvalidException("orderId cannot be negative or zero");
+        }
+
         orderService.updateStatus(orderId, status);
 
         return "redirect:/admin/order";

@@ -34,6 +34,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 스프링한테 '모든 요청에 이 인터셉트 적용해라' 라고 등록하는 것
         registry.addInterceptor(new LayoutInterceptor());
     }
 }

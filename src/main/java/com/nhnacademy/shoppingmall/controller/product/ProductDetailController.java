@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.controller.product;
 
+import com.nhnacademy.shoppingmall.common.session.SessionService;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
@@ -25,11 +26,14 @@ public class ProductDetailController {
     @Autowired
     private ProductService productService;
 
+    @Autowired
+    private SessionService sessionService;
+
     @GetMapping("/product")
     public String execute(HttpServletRequest req) {
 
         String productIdParam = req.getParameter("productId");
-        if(Objects.isNull(productIdParam) || productIdParam.isBlank()) {
+        if (Objects.isNull(productIdParam) || productIdParam.isBlank()) {
             throw new ProductInvalidException("productIdParam cannot be null OR blank");
         }
 
@@ -43,21 +47,7 @@ public class ProductDetailController {
 
         HttpSession session = req.getSession(true);
 
-        @SuppressWarnings("unchecked")
-        List<Integer> recentProducts = (List<Integer>) session.getAttribute("recentProducts");
-
-        if (Objects.isNull(recentProducts)) {
-            recentProducts = new ArrayList<>();
-        }
-        recentProducts.remove(Integer.valueOf(productId));
-
-        recentProducts.addFirst(productId);
-
-        if (recentProducts.size() > 5) {
-            recentProducts = new ArrayList<>(recentProducts.subList(0, 5));
-        }
-
-        session.setAttribute("recentProducts", recentProducts);
+        this.sessionService.addRecentProduct(session, productId);
 
         Product product = productService.getProduct(productId);
         List<ProductImage> productImageList = productService.getProductImageList(productId);

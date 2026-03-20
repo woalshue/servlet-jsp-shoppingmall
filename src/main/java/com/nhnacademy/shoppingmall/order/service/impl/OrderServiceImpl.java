@@ -1,5 +1,7 @@
 package com.nhnacademy.shoppingmall.order.service.impl;
 
+import com.nhnacademy.shoppingmall.cart.domain.CartResponse;
+import com.nhnacademy.shoppingmall.cart.service.CartService;
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.domain.OrderItem;
@@ -7,7 +9,9 @@ import com.nhnacademy.shoppingmall.order.exception.*;
 import com.nhnacademy.shoppingmall.order.repository.OrderItemRepository;
 import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
 import com.nhnacademy.shoppingmall.order.service.OrderService;
+import com.nhnacademy.shoppingmall.point.exception.InsufficientPointException;
 import com.nhnacademy.shoppingmall.point.service.PointService;
+import com.nhnacademy.shoppingmall.product.repository.ProductRepository;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.service.UserService;
@@ -39,20 +43,15 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private PointService pointService;
 
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private CartService cartService; // 추가된..
+
     @Override
     @Transactional
     public int saveOrder(String userId, String deliveryAddress, List<OrderItem> items) {
-
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new OrderInvalidException("userId cannot be null or blank");
-        }
-        if (Objects.isNull(deliveryAddress) || deliveryAddress.isBlank()) {
-            throw new OrderInvalidException("deliveryAddress cannot be null or blank");
-        }
-        if (Objects.isNull(items)) {
-            throw new OrderItemInvalidException("items cannot be null");
-        }
-
         // 유저 확인
         User user = this.userService.getUser(userId);
 
@@ -68,7 +67,7 @@ public class OrderServiceImpl implements OrderService {
 
         // 검증 (상품 재고 검사)
         for (OrderItem item : items) {
-            int currentStock = productService.getProduct(item.getProductId()).stock();
+            int currentStock = productRepository.getStockForUpdate(item.getProductId());
             if (currentStock < item.getQuantity()) {
                 throw new OrderItemException("Not enough stock for item: %d".formatted(item.getProductId()));
             }
@@ -105,14 +104,6 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public int updateStatus(int orderId, Order.Status status) {
-        if (orderId <= 0) {
-            throw new OrderInvalidException("orderId cannot be negative or zero");
-        }
-
-        if (Objects.isNull(status)) {
-            throw new OrderInvalidException("status cannot be null");
-        }
-
         Order order = this.getOrder(orderId);
 
         if (Objects.isNull(order)) {
@@ -139,40 +130,34 @@ public class OrderServiceImpl implements OrderService {
         return this.orderRepository.updateStatus(orderId, status);
     }
 
+    // 메서드 오버로딩 -> 사용자용 (유저아이디 검증 있음!)
+    @Override
+    @Transactional
+    public Order getOrder(int orderId, String userId) {
+        return orderRepository.findByOrderIdAndUserId(orderId, userId).orElseThrow(
+                () -> new OrderNotFoundException("order doesn't exist"));
+    }
+
+    // 메서드 오버로딩 -> 관리자용 (유저아이디 검증 없음)
     @Override
     @Transactional
     public Order getOrder(int orderId) {
         if (orderId <= 0) {
             throw new OrderInvalidException("orderId cannot be negative or zero");
         }
-        return orderRepository.findByOrderId(orderId).orElseThrow(
-                () -> new OrderNotFoundException("order doesn't exist"));
+        return orderRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("order doesn't exist"));
     }
 
     @Override
     @Transactional
     public Page<Order> getMyOrders(String userId, int page, int pageSize) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new OrderInvalidException("userId cannot be null");
-        }
-        if (page <= 0) {
-            throw new OrderInvalidException("page cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new OrderInvalidException("pageSize cannot be negative or zero");
-        }
         return orderRepository.findAllByUserId(userId, page, pageSize);
     }
 
     @Override
     @Transactional
     public Page<Order> getTotalOrders(int page, int pageSize) {
-        if (page <= 0) {
-            throw new OrderInvalidException("page cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new OrderInvalidException("pageSize cannot be negative or zero");
-        }
         return orderRepository.findAllIncludingDeleteUser(page, pageSize);
     }
 
@@ -202,13 +187,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public List<OrderItem> getOrderItems(int orderId) {
-        if (orderId <= 0) {
-            throw new OrderInvalidException("orderId cannot be negative or zero");
-        }
-
+    public List<OrderItem> getOrderItems(int orderId, String userId) {
         // Optional
-        this.orderRepository.findByOrderId(orderId)
+        this.orderRepository.findByOrderIdAndUserId(orderId, userId)
                 .orElseThrow(() -> new OrderNotFoundException("invalid orderId"));
 
         return this.orderItemRepository.findAllByOrderId(orderId);
@@ -242,6 +223,55 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public long cancelledTotalCount() {
         return orderRepository.cancelledTotalCount();
+    }
+
+    @Override
+    @Transactional
+    public void cancelOrder(int orderId, String userId) {
+
+        Order order = this.getOrder(orderId);
+
+        if (!Objects.equals(order.getUserId(), userId)) {
+            throw new OrderNotFoundException("unauthorized access to order");
+        }
+        updateStatus(orderId, Order.Status.CANCELLED);
+    }
+
+    // OrderController에서 비즈니스 로직 분리해 온 것임
+    @Override
+    @Transactional
+    public int placeOrder(String userId, String deliveryAddress) {
+        User user = this.userService.getUser(userId);
+
+        // 장바구니 아이템 조회
+        CartResponse cartResponse = cartService.getCartItems(userId);
+
+        // 검증 (비어있으면 -> 예외(안에 뭐가 있어야 주문을 할 거 아닌가))
+        if (cartResponse.getItems().isEmpty()) {
+            throw new OrderInvalidException("cart is empty");
+        }
+
+        // CartItem -> OrderItem 으로 변환
+        List<OrderItem> orderItems = cartResponse.getItems().stream()
+                .map(cartItem -> new OrderItem(
+                        cartItem.getProductId(),
+                        0,
+                        cartItem.getQuantity(),
+                        cartItem.getPrice()
+                )).toList();
+
+        // 만약 돈이 총액보다 적으면
+        if (user.getUserPoint() < cartResponse.getGrandTotal()) {
+            throw new InsufficientPointException("userPoint is smaller then grandTotal");
+        }
+
+        // 주문 세이브 서비스 호출
+        int orderId = this.saveOrder(userId, deliveryAddress, orderItems);
+
+        // 주문 성공 후 장바구니 비우기
+        this.cartService.clearCart(userId);
+
+        return orderId; // 성공하면 오더아이디 리턴
     }
 
 }

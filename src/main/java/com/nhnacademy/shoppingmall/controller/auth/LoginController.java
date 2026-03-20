@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.controller.auth;
 
+import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Slf4j
@@ -23,6 +26,9 @@ public class LoginController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private PointService pointService;
 
     @GetMapping("/login")
     public String get(HttpServletRequest req) {
@@ -50,21 +56,34 @@ public class LoginController {
         try {
 
             User user = userService.doLogin(userId, userPassword);
+            // 예전 latestLoginAt을 지닌 유저 객체가 들어옴, DB에는 최신화가 되어 있으나 (userId기반) 자바 객체에서는 예전 lastestLoginAt임 ㅇㅇ
+
+            boolean isFirstLoginToday
+                    = Objects.isNull(user.getLatestLoginAt()) ||
+                    !user.getLatestLoginAt().toLocalDate().equals(LocalDate.now());
+            if (isFirstLoginToday) {
+                // 출석용 (동기) 메서드 호출
+                pointService.recordPointChange(userId, 10000, "출석 포인트", null);
+            }
+
+            User updateUser = this.userService.getUser(userId);
+
             HttpSession session = req.getSession(true);
             UserSession userSession = UserSession.builder()
-                    .userId(user.getUserId())
-                    .userName(user.getUserName())
-                    .userAuth(user.getUserAuth())
-                    .userPoint(user.getUserPoint())
+                    .userId(updateUser.getUserId())
+                    .userName(updateUser.getUserName())
+                    .userAuth(updateUser.getUserAuth())
+                    .userPoint(updateUser.getUserPoint())
                     .build();
             session.setAttribute(SessionConst.LOGIN_USER, userSession);
+
             log.debug("session loginUser: {}", session.getAttribute(SessionConst.LOGIN_USER));
             session.setMaxInactiveInterval(60 * 60);
             return "redirect:/index";
 
         } catch (UserNotFoundException e) {
-            req.setAttribute("errorMessage", "Your ID or password is incorrect.");
-            return "redirect:/login/login_form";
+            req.setAttribute("errorMessage", "아이디 또는 비밀번호가 잘못 되었습니다.");
+            return "shop/login/login_form";
         }
     }
 }

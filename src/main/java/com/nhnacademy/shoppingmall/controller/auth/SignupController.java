@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.controller.auth;
 import com.nhnacademy.shoppingmall.point.exception.PointException;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import com.nhnacademy.shoppingmall.user.domain.User;
+import com.nhnacademy.shoppingmall.user.exception.UserInvalidException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
+
 @Slf4j
 @Controller
 @RequestMapping
@@ -37,6 +40,14 @@ public class SignupController {
         String password = req.getParameter("user_password");
         String userBirth = req.getParameter("user_birth");
 
+        if(Objects.isNull(userId) || userId.isBlank() ||
+                Objects.isNull(userName) || userName.isBlank() ||
+                Objects.isNull(password) || password.isBlank() ||
+                Objects.isNull(userBirth) || userBirth.isBlank()) {
+
+            return "redirect:/signup?error=invalid";
+        }
+
         User user = new User(
                 userId,
                 userName,
@@ -48,15 +59,14 @@ public class SignupController {
                 null,
                 false);
 
+        if (Objects.nonNull(userService.getUser(userId))) {
+            return "redirect:/signup?error=duplicate";
+        }
+
         userService.saveUser(user);
 
-
-        try {
-            pointService.recordPointChange(userId,  1000000, "회원가입 축하 포인트 적립", null);
-        } catch (Exception e) {
-            log.error("회원가입 포인트 요청 중 실패 : {}", e.getMessage());
-            throw new PointException("Error is occurred by earning init point(1_000_000):", e);
-        }
+        // 내부적으로 @Async라서 예외가 호출한 스레드로 전파 안 됨 -> try-catch로 감쌀 필요 없음
+        pointService.recordPointChangeAsync(userId, 1000000, "회원가입 축하 포인트 적립", null);
 
         return "redirect:/login";
     }

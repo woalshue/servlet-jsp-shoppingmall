@@ -8,10 +8,10 @@ public interface CartService {
     void addItem(String userId, int productId, int quantity);
 
     // 장바구니 내의 상품 수량 변경
-    void updateItemQuantity(int cartItemId, int quantity);
+    void updateItemQuantity(String userId, int cartItemId, int quantity);
 
     // 장바구니 내의 상품 개별 삭제
-    void deleteItem(int cartItemId);
+    void deleteItem(String userId, int cartItemId);
 
     // 장바구니 전체 조회 + items + grandTotal
     CartResponse getCartItems(String userId);

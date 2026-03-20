@@ -36,7 +36,7 @@
                         <td>${order.userId}</td>
                         <td><fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/>P</td>
                         <td>${order.deliveryAddress}</td>
-                        <td>${order.createdAt}</td>
+                        <td>${order.createdAt.toString().substring(0, 19).replace('T', ' ')}</td>
                         <td>${order.status}</td>
                         <td>
                             <form action="/admin/order/status" method="post" class="d-flex gap-1">

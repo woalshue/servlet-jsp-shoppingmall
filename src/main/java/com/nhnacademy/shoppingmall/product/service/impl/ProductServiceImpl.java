@@ -1,6 +1,7 @@
 package com.nhnacademy.shoppingmall.product.service.impl;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductConst;
@@ -18,7 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -43,25 +46,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public int saveProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
-
-        if (Objects.isNull(product) || Objects.isNull(categoryIds) || Objects.isNull(imageUrls)) {
-            throw new ProductException("product OR categoryIds OR  imageUrls cannot be null");
-        }
-
-        // 파라미터로 넘어온 카테고리아이디들 리스트가 비어있다면 (List.of(빈 리스트)는 위의 검증에서 잡힘)
-        if (categoryIds.isEmpty()) {
-            throw new CategoryInvalidException("최소 1개의 카테고리를 선택해야 합니다!");
-        }
-
-        if (categoryIds.size() > 3) {
-            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
-        }
-
         // 상품 기본 정보 저장 및 생성된 상품아이디 반환
         int productId = this.productRepository.save(product);
 
         // 카테고리 연결 (최대 3개)
-        // todo 여기서 상품 등록할 때 적어도 한 개의 카테고리에 속하게 해야 함 -> 안 속하면 팝업 -> 다시 그 화면 그대로 (선택하도록)
         if (Objects.nonNull(categoryIds)) {
             for (int categoryId : categoryIds) {
                 categoryRepository.findById(categoryId)
@@ -72,7 +60,6 @@ public class ProductServiceImpl implements ProductService {
         } else {
             throw new CategoryInvalidException("categoryIds cannot be null");
         }
-
         // 상세 이미지 저장
         if (Objects.nonNull(imageUrls)) {
             for (String imageUrl : imageUrls) {
@@ -83,6 +70,8 @@ public class ProductServiceImpl implements ProductService {
             }
         }
 
+        if (Objects.isNull(imageUrls)) throw new ProductInvalidException("imageUrl cannot be null");
+        // TODO NPE 터질수도 있다고 함
         if (imageUrls.stream().allMatch(url -> Objects.isNull(url) || url.isBlank())) {
             productImageRepository.save(productId, ProductConst.NO_IMAGE);
         }
@@ -92,9 +81,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public int saveCategory(String name) {
-        if (Objects.isNull(name) || name.isBlank()) {
-            throw new CategoryInvalidException("name cannot be null or blank");
-        }
         return categoryRepository.save(name);
     }
 
@@ -102,19 +88,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public void updateProduct(Product product, List<Integer> categoryIds, List<String> imageUrls) {
-        if (Objects.isNull(product) || Objects.isNull(categoryIds) || Objects.isNull(imageUrls)) {
-            throw new ProductException("product OR categoryIds OR  imageUrls cannot be null");
-        }
-
-        // 파라미터로 넘어온 카테고리아이디들 리스트가 비어있다면 (List.of(빈 리스트)는 위의 검증에서 잡힘)
-        if (categoryIds.isEmpty()) {
-            throw new CategoryInvalidException("최소 1개의 카테고리를 선택해야 합니다!");
-        }
-
-        if (categoryIds.size() > 3) {
-            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
-        }
-
         // 기본 정보 수정
         this.productRepository.update(product);
 
@@ -141,7 +114,7 @@ public class ProductServiceImpl implements ProductService {
                 this.productImageRepository.save(product.productId(), imageUrl);
             }
         }
-
+        if (Objects.isNull(imageUrls)) throw new ProductInvalidException("imageUrl cannot be null");
         if (imageUrls.stream().allMatch(url -> Objects.isNull(url) || url.isBlank())) {
             productImageRepository.save(product.productId(), ProductConst.NO_IMAGE);
         }
@@ -163,12 +136,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public Page<Product> getProducts(int page, int pageSize) {
-        if (page <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return this.productRepository.findAll(page, pageSize);
     }
 
@@ -176,15 +143,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public Page<Product> searchProducts(String name, int page, int pageSize) {
-        if (Objects.isNull(name) || name.isBlank()) {
-            throw new ProductInvalidException("name cannot be null or blank");
-        }
-        if (page <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
-        if (pageSize <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return this.productRepository.findByProductName(name, page, pageSize);
     }
 
@@ -192,18 +150,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public Product getProduct(int productId) {
-        if (productId <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
-        return this.productRepository.findById(productId).orElse(null); // 없으면 널 (예외처리 해도 될듯)
+        return this.productRepository.findById(productId).orElse(null);
     }
 
     @Override
     @Transactional
     public List<Category> getProductCategories(int productId) {
-        if (productId <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return this.productCategoryRepository.findCategoriesByProductId(productId);
     }
 
@@ -211,18 +163,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public List<ProductImage> getProductImageList(int productId) {
-        if (productId <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return this.productImageRepository.findByProductId(productId);
     }
 
     @Override
     @Transactional
     public int updateProductStock(int productId, int quantity) {
-        if (productId <= 0) {
-            throw new ProductInvalidException("productId cannot be negative or zero");
-        }
         return productRepository.updateStock(productId, quantity);
     }
 
@@ -247,11 +193,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public int deleteCategory(int categoryId) {
-        if (categoryId <= 0) {
-            throw new CategoryInvalidException("categoryId cannot be negative or zero");
-        }
-
-        // 파라미터 검증
         categoryRepository.findById(categoryId).orElseThrow(
                 () -> new CategoryNotFoundException("category not found"));
 
@@ -266,4 +207,35 @@ public class ProductServiceImpl implements ProductService {
         }
         return productRepository.findByProductName(keyword);
     }
+
+    @Override
+    @Transactional
+    public Page<Product> getProductsByCategory(int categoryId, int page, int pageSize) {
+        return this.productRepository.findByCategory(categoryId, page, pageSize);
+    }
+
+    // 다시 봐야 함
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Integer, List<Category>> getProductCategoriesMap(List<Product> products) {
+        List<Integer> productIds = products.stream()
+                .map(Product::productId)
+                .toList();
+
+        return this.productCategoryRepository.findCategoriesByProductIds(productIds);
+    }
+
+    @Override
+    @Transactional
+    public Map<Integer, String> getProductNameMap(List<OrderItem> orderItems) {
+        Map<Integer, String> productNameMap = new HashMap<>();
+        for (OrderItem orderItem : orderItems) {
+            Product p = getProduct(orderItem.getProductId());
+            if (Objects.nonNull(p)) {
+                productNameMap.put(orderItem.getProductId(), p.getProductName());
+            }
+        }
+        return productNameMap;
+    }
+
 }

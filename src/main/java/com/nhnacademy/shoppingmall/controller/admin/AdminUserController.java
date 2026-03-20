@@ -25,31 +25,33 @@ public class AdminUserController {
     @GetMapping
     public String get(HttpServletRequest req) {
 
-        String pageParam = req.getParameter("page");
+        String pgParam = req.getParameter("page");
+        String rolePgParam = req.getParameter("rolePage");
         String filter = req.getParameter("filter");
+        String roleFilter = req.getParameter("roleFilter");
 
-        int page;
+        int pg;
+        int rolePg;
         try {
-            page = Objects.isNull(pageParam) || pageParam.isBlank() ? 1 : Integer.parseInt(pageParam);
+            pg = Objects.isNull(pgParam) || pgParam.isBlank() ? 1 : Integer.parseInt(pgParam);
+            rolePg = Objects.isNull(rolePgParam) || rolePgParam.isBlank() ? 1 : Integer.parseInt(rolePgParam);
         } catch (NumberFormatException e) {
             log.error("NumberFormatException 발생 -> page = 1로 설정합니다.");
-            page = 1;
+            pg = 1;
+            rolePg = 1;
         }
+        if (pg <= 0) pg = 1;
+        if (rolePg <= 0) rolePg = 1;
 
-        // TODO (재민) filter를 JSP에서 쿼리스트링에 ?filter=active 이런 식으로 붙여서 줄 것임. 이거 꺼내서 쓰는 구조로 함
-        Page<User> userPage;
-        if ("active".equals(filter)) {
-            userPage = userService.findAllUsersActive(page, PAGE_SIZE);
+        Page<User> userPage = userService.findUsersByFilter(filter, pg, PAGE_SIZE);
+        Page<User> rolePage = userService.findUsersByRole(roleFilter, rolePg, PAGE_SIZE);
 
-        } else if("deleted".equals(filter)) {
-            userPage = userService.findAllUsersDeleted(page, PAGE_SIZE);
-
-        } else {
-            userPage = userService.findAllUsers(page, PAGE_SIZE);
-        }
-
+        req.setAttribute("rolePage", rolePage);
         req.setAttribute("userPage", userPage);
         req.setAttribute("filter", filter);
+        req.setAttribute("roleFilter", roleFilter);
+        req.setAttribute("pg", pg);
+        req.setAttribute("rolePg", rolePg);
 
         return "admin/user/users";
     }

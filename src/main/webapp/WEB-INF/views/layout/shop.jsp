@@ -52,7 +52,8 @@
                         <c:when test="${not empty sessionScope.loginUser}">
                         <span class="text-white me-3">
                             <strong>${sessionScope.loginUser.userName}</strong>님
-                            (${sessionScope.loginUser.userPoint}P)
+                            <fmt:formatNumber value="${sessionScope.loginUser.userPoint}" pattern="#,###"/>P
+
                         </span>
                             <a class="btn btn-outline-light me-2" href="${pageContext.request.contextPath}/logout">로그아웃</a>
 

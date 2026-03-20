@@ -33,4 +33,8 @@ public interface UserRepository {
     Page<User> findAllUsersActive(int page, int pageSize);
 
     Page<User> findAllUsersDeleted(int page, int pageSize);
+
+    Page<User> findRoleUsers(int page, int pageSize);
+
+    Page<User> findRoleAdmin(int page, int pageSize);
 }
