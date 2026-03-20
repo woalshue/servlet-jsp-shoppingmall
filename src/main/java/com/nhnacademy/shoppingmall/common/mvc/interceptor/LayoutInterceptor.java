@@ -21,7 +21,7 @@ public class LayoutInterceptor implements HandlerInterceptor {
         }
 
         // 컨트롤러가 리턴한 viewName 가져옴
-        // 
+        // 예) shop/main/index, admin/product/products 여기서부터내이리...ㅇㄹㅁㄴㄹㅁㄴ,ㄹㄴㄹㄴ
         String viewName = modelAndView.getViewName();
         if (Objects.isNull(viewName) || viewName.startsWith("redirect:")) {
             return;
