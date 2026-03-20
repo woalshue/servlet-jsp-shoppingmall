@@ -171,33 +171,46 @@ public class ProductRepositoryImpl implements ProductRepository {
     @Override
     public Page<Product> findAll(int page, int pageSize) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
+        String countSql = "select count(*) from products where is_deleted = 0";
+
         String sql = "select * from products where is_deleted = 0 order by created_at asc limit ?, ?";
 
         List<Product> products = new ArrayList<>();
-        long totalCount = totalCount();
+        long totalCount = 0;
 
-        try (PreparedStatement psmt = connection.prepareStatement(sql);) {
-            int offset = (page - 1) * pageSize;
+        try{
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
 
-            psmt.setInt(1, offset);
-            psmt.setInt(2, pageSize);
-
-            try (ResultSet rs = psmt.executeQuery();) {
-                while (rs.next()) {
-                    Product product = new Product(
-                            rs.getInt("product_id"),
-                            rs.getString("product_name"),
-                            rs.getString("description"),
-                            rs.getInt("price"),
-                            rs.getString("thumbnail"),
-                            rs.getInt("stock"),
-                            rs.getTimestamp("created_at").toLocalDateTime(),
-                            rs.getString("vendor")
-                    );
-
-                    products.add(product);
+                try (ResultSet rs = psCount.executeQuery()) {
+                    if(rs.next()) {
+                        totalCount = rs.getLong(1);
+                    }
                 }
             }
+
+            try(PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, offset);
+                ps.setInt(2, pageSize);
+
+                try (ResultSet rs = ps.executeQuery();) {
+                    while (rs.next()) {
+                        Product product = new Product(
+                                rs.getInt("product_id"),
+                                rs.getString("product_name"),
+                                rs.getString("description"),
+                                rs.getInt("price"),
+                                rs.getString("thumbnail"),
+                                rs.getInt("stock"),
+                                rs.getTimestamp("created_at").toLocalDateTime(),
+                                rs.getString("vendor")
+                        );
+                        products.add(product);
+                    }
+                }
+            }
+
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
             throw new ProductTableException("Error is occurred by listing products: ", e);
@@ -356,5 +369,85 @@ public class ProductRepositoryImpl implements ProductRepository {
         }
 
         return products;
+    }
+
+    @Override
+    public Page<Product> findByCategory(int categoryId, int page, int pageSize) {
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+        String countSql = "select count(*) from products p " +
+                "join product_categories pc on p.product_id = pc.product_id " +
+                "where pc.category_id = ? AND p.is_deleted = 0";
+
+        String sql = "select p.* from products p " +
+                "join product_categories pc on p.product_id = pc.product_id " +
+                "where pc.category_id = ? AND p.is_deleted = 0 " +
+                "order by p.created_at asc limit ? offset ?";
+
+        List<Product> products = new ArrayList<>();
+        long totalCount = 0;
+
+        try {
+            try (PreparedStatement psCount = connection.prepareStatement(countSql)) {
+                psCount.setInt(1, categoryId);
+
+                try(ResultSet rs = psCount.executeQuery()) {
+                    if(rs.next()) {
+                        totalCount = rs.getLong(1);
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                int offset = (page - 1) * pageSize;
+
+                ps.setInt(1, categoryId);
+                ps.setInt(2, pageSize);
+                ps.setInt(3, offset);
+
+                try(ResultSet rs = ps.executeQuery()) {
+                    while(rs.next()) {
+                        products.add(new Product(
+                                rs.getInt("product_id"),
+                                rs.getString("product_name"),
+                                rs.getString("description"),
+                                rs.getInt("price"),
+                                rs.getString("thumbnail"),
+                                rs.getInt("stock"),
+                                rs.getTimestamp("created_at").toLocalDateTime(),
+                                rs.getString("vendor")
+                        ));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new ProductTableException("Error is occurred by findByCategory: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
+        return new Page<>(products, totalCount, page, pageSize);
+    }
+
+    @Override
+    public int getStockForUpdate(int productId) {
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+        String sql = "select stock from products where product_id = ? for update";
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, productId);
+            try(ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+
+            throw new ProductTableException("Error is getting stock for update", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
+        return 0;
     }
 }

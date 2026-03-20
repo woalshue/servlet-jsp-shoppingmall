@@ -30,4 +30,8 @@ public interface ProductRepository {
     List<Product> findAllProduct();
 
     List<Product> findByProductName(String keyword);
+
+    Page<Product> findByCategory(int categoryId, int page, int pageSize);
+
+    int getStockForUpdate(int productId);
 }

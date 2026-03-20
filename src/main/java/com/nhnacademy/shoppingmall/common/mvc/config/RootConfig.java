@@ -2,9 +2,11 @@ package com.nhnacademy.shoppingmall.common.mvc.config;
 
 import com.nhnacademy.shoppingmall.RootBase;
 import org.apache.commons.dbcp2.BasicDataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Controller;
@@ -12,9 +14,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
+import java.time.Duration;
 
 
 @EnableAsync
+@PropertySource("classpath:db.properties")
 @EnableTransactionManagement
 @ComponentScan(
         basePackageClasses = {
@@ -27,19 +31,30 @@ import javax.sql.DataSource;
 )
 public class RootConfig {
 
+    @Value("${db.url}")
+    private String url;
+
+    @Value("${db.username}")
+    private String userName;
+
+    @Value("${db.password}")
+    private String password;
+
     @Bean(name = "dataSource")
     public DataSource dataSource() {
+
         BasicDataSource dataSource = new BasicDataSource();
 
         dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        dataSource.setUrl("jdbc:mysql://s4.java21.net:13306/nhn_academy_46");
-        dataSource.setUsername("nhn_academy_46");
-        dataSource.setPassword("s193!UhKNBc3X9(8");
+        dataSource.setUrl(url);
+        dataSource.setUsername(userName);
+        dataSource.setPassword(password);
 
-        dataSource.setInitialSize(5);
-        dataSource.setMaxTotal(5);
-        dataSource.setMaxIdle(5);
-        dataSource.setMinIdle(5);
+        dataSource.setInitialSize(10); // 좀 늘렸습니다 죄송합니다 ...
+        dataSource.setMaxTotal(10);
+        dataSource.setMaxIdle(10);
+        dataSource.setMinIdle(10);
+        dataSource.setMaxWait(Duration.ofSeconds(2));
 
         dataSource.setValidationQuery("select 1");
         dataSource.setTestOnBorrow(true);

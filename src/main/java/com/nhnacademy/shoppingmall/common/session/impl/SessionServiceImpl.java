@@ -5,9 +5,11 @@ import com.nhnacademy.shoppingmall.common.session.SessionService;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+@Service
 public class SessionServiceImpl implements SessionService {
 
     private static final String CART_KEY = "cart";
@@ -45,7 +47,7 @@ public class SessionServiceImpl implements SessionService {
     @SuppressWarnings("unchecked")
     public Map<Integer, CartViewDto> getCart(HttpSession session) {
 
-        Map<Integer, CartViewDto> cart =(Map<Integer, CartViewDto>) session.getAttribute(CART_KEY);
+        Map<Integer, CartViewDto> cart = (Map<Integer, CartViewDto>) session.getAttribute(CART_KEY);
         if (Objects.isNull(cart)) {
             cart = new LinkedHashMap<>(); // 일단 위 아래 막아놓은듯
             setCart(session, cart);
@@ -86,14 +88,14 @@ public class SessionServiceImpl implements SessionService {
 
         // map,computeIfPresent(key, (k, existing) -> newValue)
         // key 없으면 아무것도 안함, key 있으면 람다 실행 후 null 반환하면 해당 키 삭제
-            cart.computeIfPresent(productId, (key, existing) -> new CartViewDto(
-                    existing.getCartItemId(),
-                    productId,
-                    existing.getProductName(),
-                    existing.getPrice(),
-                    quantity,
-                    existing.getPrice() * quantity
-            ));
+        cart.computeIfPresent(productId, (key, existing) -> new CartViewDto(
+                existing.getCartItemId(),
+                productId,
+                existing.getProductName(),
+                existing.getPrice(),
+                quantity,
+                existing.getPrice() * quantity
+        ));
         setCart(session, cart);
     }
 

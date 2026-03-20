@@ -3,6 +3,7 @@ package com.nhnacademy.shoppingmall.product.repository;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ProductCategoryRepository {
 
@@ -14,4 +15,6 @@ public interface ProductCategoryRepository {
 
     // 특정 상품에 연결된 모든 카테고리 정보 조회 (조인 쿼리 써야 할 듯)
     List<Category> findCategoriesByProductId(int productId);
+
+    Map<Integer, List<Category>> findCategoriesByProductIds(List<Integer> productIds);
 }

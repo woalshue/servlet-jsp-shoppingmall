@@ -27,10 +27,6 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public int registerAddress(Address address) {
-        if (Objects.isNull(address.getUserId()) || Objects.isNull(address.getAddressName())) {
-            throw new AddressInvalidException("userId OR addressName is NULL");
-        }
-
         log.debug("주소 등록 시작 : user = {}, address = {}", address.getUserId(), address.getAddressName());
         return this.addressRepository.save(address);
     }
@@ -38,15 +34,6 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public void modifyAddress(int addressId, String userId, String addressName) {
-        if (addressId < 0) {
-            throw new AddressInvalidException("addressId cannot be null");
-        }
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new AddressInvalidException("userId cannot be null or blank");
-        }
-        if (Objects.isNull(addressName) || addressName.isBlank()) {
-            throw new AddressInvalidException("addressName cannot be null or blank");
-        }
         checkAuthority(addressId, userId);
         addressRepository.update(addressId, addressName);
         log.debug("주소 수정 완료 : addressid = {}, newName = {}", addressId, addressName);
@@ -56,34 +43,15 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public void removeAddress(int addressId, String userId) {
-        if (addressId < 0) {
-            throw new AddressInvalidException("addressId cannot be null");
-        }
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new AddressInvalidException("userId cannot be null or blank");
-        }
         checkAuthority(addressId, userId);
         addressRepository.deleteByAddressId(addressId);
         log.debug("주소 삭제 완료 : addressId = {}", addressId);
-    }
-
-    @Override
-    @Transactional
-    public void terminateAllAddress(String userId) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new AddressInvalidException("userId cannot be null or blank");
-        }
-        addressRepository.deleteByUserId(userId);
-        log.debug("해당 유저의 모든 주소 삭제 완료 - userId = {}", userId);
     }
 
     // 특정 주소 하나 조회
     @Override
     @Transactional
     public Address getAddress(int addressId) {
-        if (addressId < 0) {
-            throw new AddressInvalidException("addressId cannot be null");
-        }
         return this.addressRepository.findByAddressId(addressId)
                 .orElseThrow(() -> new AddressException("해당 주소를 찾을 수 없습니다"));
     }
@@ -92,10 +60,6 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional
     public List<Address> getUserAddresses(String userId) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new AddressInvalidException("userId cannot be null or blank");
-        }
-
         return addressRepository.findByUserId(userId);
     }
 

@@ -5,6 +5,7 @@ import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.exception.OrderTableException;
 import com.nhnacademy.shoppingmall.order.repository.OrderRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.tags.shaded.org.apache.xpath.operations.Or;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.stereotype.Repository;
@@ -58,12 +59,13 @@ public class OrderRepositoryImpl implements OrderRepository {
 
     // 주문 한 건 조회 (주문 상세 보기)
     @Override
-    public Optional<Order> findByOrderId(int orderId) {
+    public Optional<Order> findByOrderIdAndUserId(int orderId, String userId) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "select * from orders where order_id = ? order by created_at desc";
+        String sql = "select * from orders where order_id = ? AND user_id = ? order by created_at desc";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, orderId);
+            ps.setString(2, userId);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -72,11 +74,35 @@ public class OrderRepositoryImpl implements OrderRepository {
             }
         } catch (SQLException e) {
             log.error(SQL_LOG_FORMAT, sql, e.getMessage());
-            throw new OrderTableException("Error is occurred by finding Order by order_id: ", e);
+            throw new OrderTableException("Error is occurred by finding Order by order_id and userId: ", e);
         } finally {
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
 
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Order> findByOrderId(int orderId) {
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+        String sql = "select * from orders where order_id = ?";
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+
+            log.debug("orderId: {}", orderId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if(rs.next()) {
+                    return Optional.of(mapToOrder(rs));
+                }
+            }
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new OrderTableException("Error is occurred by finding Order by orderId: ", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
         return Optional.empty();
     }
 

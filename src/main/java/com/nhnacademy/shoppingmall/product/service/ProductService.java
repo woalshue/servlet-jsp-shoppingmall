@@ -1,11 +1,13 @@
 package com.nhnacademy.shoppingmall.product.service;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
+import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ProductService {
 
@@ -46,4 +48,10 @@ public interface ProductService {
     int deleteCategory(int categoryId);
 
     List<Product> searchProductsByKeyword(String keyword);
+
+    Page<Product> getProductsByCategory(int categoryId, int page, int pageSize);
+
+    Map<Integer, List<Category>> getProductCategoriesMap(List<Product> products);
+
+    Map<Integer, String> getProductNameMap(List<OrderItem> orderItems);
 }

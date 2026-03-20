@@ -5,6 +5,8 @@ import com.nhnacademy.shoppingmall.address.service.AddressService;
 import com.nhnacademy.shoppingmall.cart.domain.CartResponse;
 import com.nhnacademy.shoppingmall.cart.exception.CartItemInvalidException;
 import com.nhnacademy.shoppingmall.cart.service.CartService;
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +32,9 @@ public class CartController {
     @Autowired
     private AddressService addressService;
 
+    @Autowired
+    private ProductService productService;
+
     @GetMapping
     public String get(HttpServletRequest req) {
 
@@ -40,7 +45,12 @@ public class CartController {
 
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER); // 로그인 User
 
-        CartResponse cartResponse = cartService.getCartItems(userSession.getUserId()); // 장바구니
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new CartItemInvalidException("userId cannot be null or blank");
+        }
+
+        CartResponse cartResponse = cartService.getCartItems(userId); // 장바구니
 
         List<Address> userAddresses = addressService.getUserAddresses(userSession.getUserId());
 
@@ -68,6 +78,11 @@ public class CartController {
             throw new CartItemInvalidException("quantity cannot be null or blank");
         }
 
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new CartItemInvalidException("userId cannot be null or blank");
+        }
+
         int productId;
         int quantity;
 
@@ -79,8 +94,21 @@ public class CartController {
             throw new CartItemInvalidException("Error is occurred by invalid number format");
         }
 
+        Product product = productService.getProduct(productId);
+        if (Objects.isNull(product)) {
+            throw new CartItemInvalidException("product is null(상품이 존재하지 않습니다.");
+        }
+        if (product.stock() < quantity) {
+            return "redirect:/product?productId=%s&error=outOfStock".formatted(productId);
+        }
+        if (productId <= 0) {
+            throw new CartItemInvalidException("productId cannot be negative or zero");
+        }
+        if (quantity <= 0) {
+            throw new CartItemInvalidException("quantity cannot be negative or zero");
+        }
         // 서비스 실행
-        cartService.addItem(userSession.getUserId(), productId, quantity);
+        cartService.addItem(userId, productId, quantity);
 
         return "redirect:/cart";
     }
@@ -88,8 +116,19 @@ public class CartController {
     @PostMapping("/update")
     public String update(HttpServletRequest req) {
 
+        HttpSession session = req.getSession();
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
+
         String cartItemIdParam = req.getParameter("cartItemId");
         String quantityParam = req.getParameter("quantity");
+
+        if (Objects.isNull(cartItemIdParam) || cartItemIdParam.isBlank()) {
+            throw new CartItemInvalidException("cartItemId cannot be null or blank");
+        }
+
+        if (Objects.isNull(quantityParam) || quantityParam.isBlank()) {
+            throw new CartItemInvalidException("quantity cannot be null or blank");
+        }
 
         int cartItemId;
         int quantity;
@@ -101,13 +140,30 @@ public class CartController {
             log.error("cartItemId: {}, quantity: {}", cartItemIdParam, quantityParam);
             throw new CartItemInvalidException("Error is occurred by invalid number format");
         }
-        cartService.updateItemQuantity(cartItemId, quantity);
+        if (cartItemId <= 0) {
+            throw new CartItemInvalidException("cartItemId cannot be negative or zero");
+        }
+
+        cartService.updateItemQuantity(userSession.getUserId(), cartItemId, quantity);
 
         return "redirect:/cart";
     }
 
     @PostMapping("/delete")
     public String delete(HttpServletRequest req) {
+
+        HttpSession session = req.getSession(false); // 세션
+        if (Objects.isNull(session) || Objects.isNull(session.getAttribute(SessionConst.LOGIN_USER))) {
+            return "redirect:/login";
+        }
+
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER); // 로그인 User
+
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new CartItemInvalidException("userId cannot be null or blank");
+        }
+
         String cartItemIdParam = req.getParameter("cartItemId");
         if (Objects.isNull(cartItemIdParam) || cartItemIdParam.isBlank()) {
             throw new CartItemInvalidException("cartItemId cannot be null or blank");
@@ -118,34 +174,31 @@ public class CartController {
         try {
             cartItemId = Integer.parseInt(cartItemIdParam);
         } catch (NumberFormatException e) {
-            throw new CartItemInvalidException("");
+            throw new CartItemInvalidException("error while parsing cartItemIdParam");
+        }
+        if (cartItemId <= 0) {
+            throw new CartItemInvalidException("cartItemId cannot be negative or zero");
         }
 
-        // TODO session.getUserId() 해줘서 넣는걸로 ...
-        cartService.deleteItem(cartItemId);
+        cartService.deleteItem(userId, cartItemId);
 
         return "redirect:/cart";
     }
-
 
     @PostMapping("/clear")
     public String clear(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        cartService.clearCart(userSession.getUserId());
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new CartItemInvalidException("userId cannot be null or blank");
+        }
 
-        log.debug("User {}의 카트가 비워졌습니다.", userSession.getUserId());
+        cartService.clearCart(userId);
+
+        log.debug("User {}의 카트가 비워졌습니다.", userId);
 
         return "redirect:/cart";
     }
-
-    // todo : 지금 유저세션 가져와서 cartService.updateItemQuantity(userSession.getUserId(), cartItemId, quantity); 이런식으로 하지 않고있음
-// 이러면 브라우저 개발자 도구로 바꿔버릴 수가 있음 (로그인 된 사용자가 ..)
-/*
-        HttpSession session = req.getSession(false);
-        UserSession userSession = (UserSession)  session.getAttribute(SessionConst.LOGIN_USER);
- */
-
-
 }

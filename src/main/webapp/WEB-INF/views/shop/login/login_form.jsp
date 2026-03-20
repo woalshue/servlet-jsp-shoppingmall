@@ -1,5 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" trimDirectiveWhitespaces="true" session="false" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
+<c:if test="${not empty errorMessage}">
+    <script>
+        alert('${errorMessage}');
+    </script>
+</c:if>
 <div style="margin: auto; width: 400px;">
     <div class="p-2">
         <form method="post" action="/loginAction">
@@ -12,7 +18,8 @@
             </div>
 
             <div class="form-floating">
-                <input type="password" name="user_password" class="form-control" id="user_password" placeholder="비밀번호" required>
+                <input type="password" name="user_password" class="form-control" id="user_password" placeholder="비밀번호"
+                       required>
                 <label for="user_password">비밀번호</label>
             </div>
 

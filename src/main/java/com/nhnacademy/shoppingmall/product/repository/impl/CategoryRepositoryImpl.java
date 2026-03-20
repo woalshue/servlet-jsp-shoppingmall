@@ -49,6 +49,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     public Optional<Category> findById(int categoryId) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
         String sql = "select category_id, name from categories where category_id = ? AND is_deleted = 0";
+
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, categoryId);
 

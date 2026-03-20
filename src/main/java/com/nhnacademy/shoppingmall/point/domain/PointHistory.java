@@ -9,6 +9,7 @@ import java.util.Objects;
  * @param pointHistoryId
  * @param createdAt
  */
+
 public record PointHistory(long pointHistoryId,
                            String userId,
                            Integer orderId,

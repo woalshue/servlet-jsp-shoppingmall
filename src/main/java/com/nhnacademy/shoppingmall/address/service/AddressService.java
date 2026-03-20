@@ -16,9 +16,6 @@ public interface AddressService {
     // 특정 주소 하나 삭제
     void removeAddress(int addressId, String userId);
 
-    // 회원 탈퇴 등을 위한 ..? 전체 삭제 (해당 유저의 모든 주소)
-    void terminateAllAddress(String userId);
-
     // 특정 주소 하나 조회
     Address getAddress(int addressId);
 

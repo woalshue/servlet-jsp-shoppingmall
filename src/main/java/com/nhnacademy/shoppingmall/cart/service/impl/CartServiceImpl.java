@@ -32,16 +32,6 @@ public class CartServiceImpl implements CartService {
     @Override
     @Transactional
     public void addItem(String userId, int productId, int quantity) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new CartItemInvalidException("userId cannot be null or blank");
-        }
-        if (productId <= 0) {
-            throw new CartItemInvalidException("productId cannot be negative or zero");
-        }
-        if (quantity <= 0) {
-            throw new CartItemInvalidException("quantity cannot be negative or zero");
-        }
-
         // 유저의 장바구니 아이디 조회
         int cartId = this.cartRepository.findCartIdByUserId(userId);
 
@@ -57,7 +47,7 @@ public class CartServiceImpl implements CartService {
         if (existingItem.isPresent()) {
             // 수량 기존에서 합산 후 업데이트
             int newQuantity = existingItem.get().getQuantity() + quantity;
-            this.cartItemRepository.updateQuantity(existingItem.get().getCartItemId(), newQuantity);
+            this.cartItemRepository.updateQuantity(userId, existingItem.get().getCartItemId(), newQuantity);
         } else { // 없으면
             CartItem cartItem = new CartItem(cartId, productId, quantity, LocalDateTime.now());
             cartItemRepository.save(cartItem);
@@ -66,32 +56,24 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public void updateItemQuantity(int cartItemId, int quantity) {
-        if (cartItemId <= 0) {
-            throw new CartItemInvalidException("cartItemId cannot be negative or zero");
-        }
-
-        cartItemRepository.updateQuantity(cartItemId, quantity);
+    public void updateItemQuantity(String userId, int cartItemId, int quantity) {
+        cartItemRepository.updateQuantity(userId, cartItemId, quantity);
     }
 
 
     @Override
     @Transactional
-    public void deleteItem(int cartItemId) {
+    public void deleteItem(String userId, int cartItemId) {
         if (cartItemId <= 0) {
             throw new CartItemInvalidException("cartItemId cannot be negative or zero");
         }
 
-        cartItemRepository.delete(cartItemId);
+        cartItemRepository.delete(userId, cartItemId);
     }
 
     @Override
     @Transactional
     public CartResponse getCartItems(String userId) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new CartItemInvalidException("userId cannot be null or blank");
-        }
-
         int cartId = this.cartRepository.findCartIdByUserId(userId);
 
         if (cartId == 0) {
@@ -103,7 +85,7 @@ public class CartServiceImpl implements CartService {
 
         // 전체 합계 계산
         int grantTotal = items.stream()
-                .mapToInt(CartViewDto::totalPrice)
+                .mapToInt(CartViewDto::getTotalPrice)
                 .sum();
 
         return new CartResponse(items, grantTotal);
@@ -113,17 +95,12 @@ public class CartServiceImpl implements CartService {
     @Override
     @Transactional
     public void clearCart(String userId) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new CartItemInvalidException("userId cannot be null or blank");
-        }
-
         int cartId = this.cartRepository.findCartIdByUserId(userId);
         if (cartId <= 0) { // 비울 게 없는 상황이야 -> 아무 짓도 안 하고 그냥 메서드가종료되면 되는거지
             log.debug("Nothing to clear this cart: userId: {}, cartId: {}", userId, cartId);
             return;
         }
-
         // 카트가 있을 때만 삭제 로직 수행
-        this.cartItemRepository.deleteAllByCartId(cartId);
+        this.cartItemRepository.deleteAllByCartId(userId);
     }
 }

@@ -34,20 +34,28 @@ public class PointServiceImpl implements PointService {
 
     private PointPolicy pointPolicy = null; // 캐시 -> calculate()에서 널이면 DB에서 가져오는 로직 있음
 
-    @Override
+    // 회원가입용 (비동기)
     @Async
+    @Override
+    @Transactional
+    public void recordPointChangeAsync(String userId, int amount, String description, Integer orderId) {
+        doRecordPointChange(userId, amount, description, orderId);
+    }
+
+    // 출석용 (동기)
+    @Override
     @Transactional
     public void recordPointChange(String userId, int amount, String description, Integer orderId) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new PointInvalidException("userId cannot be null or blank");
-        }
-        // 잔액 업데이트
+        doRecordPointChange(userId, amount, description, orderId);
+    }
+
+    // 회원가입 및 출석 시 포인트 적립 (동기 / 비동기) -> 코드 중복줄이기 위해 헬퍼메서드 만듬
+    private void doRecordPointChange(String userId, int amount, String description, Integer orderId) {
         this.userRepository.updateUserPoint(userId, amount);
 
-        // 이력 저장 (기존에 PointChannelRequest에서 하던 것들)
-        PointHistory pointHistory = (Objects.nonNull(orderId)) ?
-                PointHistory.creatingOrder(userId, orderId, amount, description) : // 주문
-                PointHistory.creatingPoint(userId, amount, description); // 회원가입 혹은 막퍼주기
+        PointHistory pointHistory = Objects.nonNull(orderId) ?
+                PointHistory.creatingOrder(userId, orderId, amount, description) :
+                PointHistory.creatingPoint(userId, amount, description);
 
         this.pointRepository.save(pointHistory);
     }
@@ -56,18 +64,6 @@ public class PointServiceImpl implements PointService {
     @Override
     @Transactional
     public void deductPoint(String userId, int orderId, int point, String description) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new PointInvalidException("userId cannot be null or blank");
-        }
-        if (Objects.isNull(description) || description.isBlank()) {
-            throw new PointInvalidException("description cannot be null or blank");
-        }
-        if (orderId <= 0) {
-            throw new PointInvalidException("orderId cannot be negative or zero");
-        }
-        if (point <= 0) {
-            throw new PointInvalidException("point cannot be negative or zero");
-        }
 
         // 유저잔액 업데이트
         int isSuccess = userRepository.updateUserPoint(userId, -point);
@@ -86,20 +82,6 @@ public class PointServiceImpl implements PointService {
     @Override
     @Transactional
     public void earnPoint(String userId, int orderId, int point, String description) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new PointInvalidException("userId cannot be null or blank");
-        }
-        if (Objects.isNull(description) || description.isBlank()) {
-            throw new PointInvalidException("description cannot be null or blank");
-        }
-        if (orderId <= 0) {
-            throw new PointInvalidException("orderId cannot be negative or zero");
-        }
-        if (point <= 0) {
-            throw new PointInvalidException("point cannot be negative or zero");
-        }
-
-        // todo: 존재하는 아이디 인지 validation
 
         // 유저잔액 업데이트 (썻던 포인트 돌려받고 + , 적립됐던 포인트 회수 -)
         userRepository.updateUserPoint(userId, point);
@@ -108,19 +90,9 @@ public class PointServiceImpl implements PointService {
         pointRepository.save(new PointHistory(userId, orderId, point, description));
     }
 
-
     @Override
     @Transactional
     public Page<PointHistory> getPointHistoryList(String userId, int page, int pageSize) {
-        if (Objects.isNull(userId) || userId.isBlank()) {
-            throw new PointInvalidException("userId cannot be null or blank");
-        }
-        if (page <= 0) {
-            throw new PointInvalidException("page cannot be negative");
-        }
-        if (pageSize <= 0) {
-            throw new PointInvalidException("page cannot be negative");
-        }
         return pointRepository.getPointHistoryList(userId, page, pageSize);
     }
 
@@ -144,9 +116,6 @@ public class PointServiceImpl implements PointService {
     @Override
     @Transactional
     public void updatePolicy(double rate) {
-        if (rate < 0 || rate > 100) {
-            throw new PointInvalidException("rate must be between 0 and 100");
-        }
         pointPolicyRepository.save(rate);
         pointPolicy = new RatePointPolicy(rate / 100.0);
         log.debug("pointPolicy cash renewal = {}", rate);

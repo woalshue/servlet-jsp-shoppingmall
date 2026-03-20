@@ -19,7 +19,7 @@ import java.util.Objects;
 
 @Slf4j
 @Controller
-@RequestMapping("/address")
+@RequestMapping("/mypage/address")
 public class AddressController {
 
     @Autowired
@@ -31,7 +31,13 @@ public class AddressController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        List<Address> addressList = addressService.getUserAddresses(userSession.getUserId());
+        String userId = userSession.getUserId();
+
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new AddressInvalidException("userId cannot be null or blank");
+        }
+
+        List<Address> addressList = addressService.getUserAddresses(userId);
 
         req.setAttribute("addressList", addressList);
 
@@ -57,7 +63,16 @@ public class AddressController {
             log.error("Invalid parameter - addressId: {}", addressIdParam);
             throw new AddressInvalidException("addressId is invalid number format");
         }
-        addressService.removeAddress(addressId, userSession.getUserId());
+        if (addressId < 0) {
+            throw new AddressInvalidException("addressId cannot be null");
+        }
+
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new AddressInvalidException("userId cannot be null or blank");
+        }
+
+        addressService.removeAddress(addressId, userId);
 
         return "redirect:/address";
     }
@@ -70,11 +85,17 @@ public class AddressController {
 
         String addressName = req.getParameter("addressName");
 
-        if(Objects.isNull(addressName) || addressName.isBlank()) {
+        if (Objects.isNull(addressName) || addressName.isBlank()) {
             throw new AddressInvalidException("addressName cannot be null OR blank");
         }
 
-        Address address = new Address(userSession.getUserId(), addressName);
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new AddressInvalidException("userId cannot be null or blank");
+        }
+
+        Address address = new Address(userId, addressName);
+
         int addressId = addressService.registerAddress(address);
         Address registeringAddress = addressService.getAddress(addressId);
 
@@ -99,11 +120,22 @@ public class AddressController {
         }
 
         int addressId;
+
         try {
             addressId = Integer.parseInt(addressIdParam);
         } catch (NumberFormatException e) {
             log.error("Invalid parameter - addressId: {}", addressIdParam);
             throw new AddressInvalidException("addressId is invalid number format");
+        }
+
+        if (addressId < 0) {
+            throw new AddressInvalidException("addressId cannot be negative number");
+        }
+
+        String userId = userSession.getUserId();
+
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new AddressInvalidException("userId cannot be null or blank");
         }
 
         addressService.modifyAddress(addressId, userSession.getUserId(), addressNameParam);

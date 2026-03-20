@@ -1,5 +1,6 @@
 package com.nhnacademy.shoppingmall.controller.admin;
 
+import com.nhnacademy.shoppingmall.point.exception.PointInvalidException;
 import com.nhnacademy.shoppingmall.point.exception.PointPolicyException;
 import com.nhnacademy.shoppingmall.point.service.PointService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,12 +29,15 @@ public class AdminPointPolicyController {
         }
 
         double rate;
-
         try {
             rate = Double.parseDouble(rateParam);
         } catch (NumberFormatException e) {
             log.error("error while formating rate");
             throw new PointPolicyException("Invalid number format");
+        }
+
+        if (rate < 0 || rate > 100) {
+            throw new PointInvalidException("rate must be between 0 and 100");
         }
 
         pointService.updatePolicy(rate);

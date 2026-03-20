@@ -24,6 +24,7 @@
                     <th>주문일자</th>
                     <th>총액</th>
                     <th>상태</th>
+                    <th>최소</th>
                     <th>상세</th>
                 </tr>
                 </thead>
@@ -31,9 +32,18 @@
                 <c:forEach var="order" items="${orderPage.content}">
                     <tr>
                         <td>${order.orderId}</td>
-                        <td>${order.createdAt}</td>
+                        <td>${order.createdAt.toString().substring(0, 19).replace('T', ' ')}</td>
                         <td><fmt:formatNumber value="${order.totalPrice}" pattern="#,###"/>P</td>
                         <td>${order.status}</td>
+                        <td>
+                            <c:if test="${order.status eq 'CONFIRMED'}">
+                                <form action="/mypage/cancel" method="post">
+                                    <input type="hidden" name="orderId" value="${order.orderId}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('주문을 취소하시겠습니까?')">취소</button>
+                                </form>
+                            </c:if>
+                        </td>
                         <td>
                             <a href="/order/order_detail?orderId=${order.orderId}"
                                class="btn btn-sm btn-outline-primary">상세보기</a>

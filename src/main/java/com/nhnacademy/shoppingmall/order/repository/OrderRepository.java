@@ -11,6 +11,8 @@ public interface OrderRepository {
     int save(Order order);
 
     // 주문 한 건 조회 (주문 상세 보기)
+    Optional<Order> findByOrderIdAndUserId(int orderId, String userId);
+
     Optional<Order> findByOrderId(int orderId);
 
     // 특정 유저의 전체 주문 내역 페이징 조회 (마이페이지에서)

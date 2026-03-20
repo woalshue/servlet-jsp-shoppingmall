@@ -14,6 +14,8 @@ public interface OrderService {
     int updateStatus(int orderId, Order.Status status);
 
     // 주문 한건
+    Order getOrder(int orderId, String userId);
+
     Order getOrder(int orderId);
 
     // 한 유저의 주문 - myPage
@@ -28,7 +30,7 @@ public interface OrderService {
     // is_deleted: 1 (회원 탈퇴한 유저)
     Page<Order> getDeletedUserOrders(int page, int pageSize);
 
-    List<OrderItem> getOrderItems(int orderId);
+    List<OrderItem> getOrderItems(int orderId, String userId);
 
     long totalCount();
 
@@ -39,4 +41,9 @@ public interface OrderService {
     long deliveredTotalCount();
 
     long cancelledTotalCount();
+
+    void cancelOrder(int orderId, String userId);
+
+    int placeOrder(String userId, String deliveryAddress);
+
 }

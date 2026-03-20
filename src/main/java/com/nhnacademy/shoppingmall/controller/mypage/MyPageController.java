@@ -2,6 +2,8 @@ package com.nhnacademy.shoppingmall.controller.mypage;
 
 import com.nhnacademy.shoppingmall.common.page.Page;
 import com.nhnacademy.shoppingmall.order.domain.Order;
+import com.nhnacademy.shoppingmall.order.exception.OrderInvalidException;
+import com.nhnacademy.shoppingmall.order.exception.OrderNotFoundException;
 import com.nhnacademy.shoppingmall.order.service.OrderService;
 import com.nhnacademy.shoppingmall.point.domain.PointHistory;
 import com.nhnacademy.shoppingmall.point.service.PointService;
@@ -43,7 +45,12 @@ public class MyPageController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        User user = userService.getUser(userSession.getUserId());
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
+        User user = userService.getUser(userId);
 
         // JSP에서 쓸라고
         req.setAttribute("user", user);
@@ -56,7 +63,12 @@ public class MyPageController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        User user = userService.getUser(userSession.getUserId());
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
+        User user = userService.getUser(userId);
 
         req.setAttribute("user", user);
 
@@ -101,7 +113,12 @@ public class MyPageController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        userService.deleteUser(userSession.getUserId()); // 삭제
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
+        userService.deleteUser(userId); // 삭제
 
         session.invalidate(); // 세션 무효화
 
@@ -115,6 +132,11 @@ public class MyPageController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
         String pageParam = req.getParameter("page");
 
         int page;
@@ -125,11 +147,41 @@ public class MyPageController {
             page = 1;
         }
 
-        Page<Order> orderPage = orderService.getMyOrders(userSession.getUserId(), page, PAGE_SIZE);
+        Page<Order> orderPage = orderService.getMyOrders(userId, page, PAGE_SIZE);
 
         req.setAttribute("orderPage", orderPage);
 
         return "shop/mypage/orders";
+    }
+
+    // 주문 취소
+    @PostMapping("/cancel")
+    public String orderCancel(HttpServletRequest req) {
+
+        HttpSession session = req.getSession(false);
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
+
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
+        String orderIdParam = req.getParameter("orderId");
+        if (Objects.isNull(orderIdParam) || orderIdParam.isBlank()) {
+            throw new OrderInvalidException("orderId cannot be null or blank");
+        }
+        int orderId;
+        try {
+            orderId = Integer.parseInt(orderIdParam);
+        } catch (NumberFormatException e) {
+            log.error("NumberFormatException 발생 -> orderId parse 과정에서 발생");
+            throw new OrderInvalidException("error while parsing orderIdParam to int");
+        }
+
+        this.orderService.cancelOrder(orderId, userId);
+
+        return "redirect:/mypage/orders";
+
     }
 
     @GetMapping("/point")
@@ -138,6 +190,11 @@ public class MyPageController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
         String pageParam = req.getParameter("page");
 
         int page;
@@ -147,10 +204,10 @@ public class MyPageController {
             log.error("NumberFormatException 발생 -> page = 1로 설정합니다");
             page = 1;
         }
+        if (page <= 0) page = 1;
 
-        Page<PointHistory> pointHistoryPage =  pointService.getPointHistoryList(userSession.getUserId(), page, PAGE_SIZE);
+        Page<PointHistory> pointHistoryPage = pointService.getPointHistoryList(userId, page, PAGE_SIZE);
         req.setAttribute("pointHistoryPage", pointHistoryPage);
         return "shop/mypage/point";
     }
-
 }

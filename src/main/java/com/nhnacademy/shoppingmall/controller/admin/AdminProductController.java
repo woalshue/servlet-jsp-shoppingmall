@@ -5,9 +5,11 @@ import com.nhnacademy.shoppingmall.product.domain.Category;
 import com.nhnacademy.shoppingmall.product.domain.Product;
 import com.nhnacademy.shoppingmall.product.domain.ProductImage;
 import com.nhnacademy.shoppingmall.product.exception.categoryexception.CategoryInvalidException;
+import com.nhnacademy.shoppingmall.product.exception.productexception.ProductException;
 import com.nhnacademy.shoppingmall.product.exception.productexception.ProductInvalidException;
 import com.nhnacademy.shoppingmall.product.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -42,12 +44,7 @@ public class AdminProductController {
 
         Page<Product> productPage = productService.getProducts(page, PAGE_SIZE);
 
-        Map<Integer, List<Category>> categoryMap = new HashMap<>();
-        for (Product product : productPage.getContent()) {
-            List<Category> categories = productService.getProductCategories(product.productId());
-            log.debug("productId: {}, categories: {}", product.productId(), categories);
-            categoryMap.put(product.productId(), categories);
-        }
+        Map<Integer, List<Category>> categoryMap = this.productService.getProductCategoriesMap(productPage.getContent());
 
         log.debug("productCategoryMap: {}", categoryMap);
         req.setAttribute("productPage", productPage);
@@ -66,18 +63,42 @@ public class AdminProductController {
         return "admin/product/product_add";
     }
 
+
     @PostMapping("/add")
     public String save(HttpServletRequest req) {
+
+        String productNameParam = req.getParameter("productName");
+        String descriptionParam = req.getParameter("description");
+        String priceParam = req.getParameter("price");
+        String thumbnailParam = req.getParameter("thumbnail");
+        String stockParam = req.getParameter("stock");
+        String vendorParam = req.getParameter("vendor");
+
+        if (Objects.isNull(productNameParam) || productNameParam.isBlank()) {
+            throw new ProductInvalidException("productName cannot be null or blank");
+        }
+        if(Objects.isNull(descriptionParam) || descriptionParam.isBlank()) {
+            throw new ProductInvalidException("description cannot be null or blank");
+        }
+        if (Objects.isNull(priceParam) || priceParam.isBlank()) {
+            throw new ProductInvalidException("price cannot be null or blank");
+        }
+        if (Objects.isNull(stockParam) || stockParam.isBlank()) {
+            throw new ProductInvalidException("stock cannot be null or blank");
+        }
+        if (Objects.isNull(vendorParam) || vendorParam.isBlank()) {
+            throw new ProductInvalidException("vendor cannot be null or blank");
+        }
 
         Product product;
         try {
             product = new Product(
-                    req.getParameter("productName"),
-                    req.getParameter("description"),
-                    Integer.parseInt(req.getParameter("price")),
-                    req.getParameter("thumbnail"),
-                    Integer.parseInt(req.getParameter("stock")),
-                    req.getParameter("vendor")
+                    productNameParam,
+                    descriptionParam,
+                    Integer.parseInt(priceParam),
+                    thumbnailParam,
+                    Integer.parseInt(stockParam),
+                    vendorParam
             );
         } catch (NumberFormatException e) {
             log.debug("Product instance had error while formating parameter -> initialize product to null");
@@ -89,6 +110,15 @@ public class AdminProductController {
 
         String[] imageUrlArray = req.getParameterValues("imageUrls");
         List<String> imageUrls = Objects.isNull(imageUrlArray) ? List.of() : Arrays.asList(imageUrlArray);
+
+        // 파라미터로 넘어온 카테고리아이디들 리스트가 비어있다면 (List.of(빈 리스트)는 위의 검증에서 잡힘)
+        if (categoryIds.isEmpty()) {
+            throw new CategoryInvalidException("최소 1개의 카테고리를 선택해야 합니다!");
+        }
+
+        if (categoryIds.size() > 3) {
+            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
+        }
 
         try {
             productService.saveProduct(product, categoryIds, imageUrls);
@@ -104,12 +134,22 @@ public class AdminProductController {
 
     @GetMapping("/edit")
     public String edit(HttpServletRequest req) {
+
+        String productIdParam = req.getParameter("productId");
+        if(Objects.isNull(productIdParam) || productIdParam.isBlank()) {
+            throw new ProductInvalidException("productId cannot be null or blank");
+        }
+
         int productId;
         try {
-            productId = Integer.parseInt(req.getParameter("productId"));
+            productId = Integer.parseInt(productIdParam);
         } catch (NumberFormatException e) {
             log.debug("Error is occurred by formating productId parameter");
             throw new ProductInvalidException("invalid number format");
+        }
+
+        if (productId <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
         }
 
         Product product = productService.getProduct(productId);
@@ -128,38 +168,74 @@ public class AdminProductController {
     @PostMapping("/edit")
     public String update(HttpServletRequest req) {
 
+        String productIdParam = req.getParameter("productId");
+        if(Objects.isNull(productIdParam) || productIdParam.isBlank()) {
+            throw new ProductInvalidException("productId cannot be null or blank");
+        }
+
         int productId;
         try {
-            productId = Integer.parseInt(req.getParameter("productId"));
+            productId = Integer.parseInt(productIdParam);
         } catch (NumberFormatException e){
             log.error("error while formating productId");
             throw new ProductInvalidException("invalid number format");
         }
+
+        if (productId <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+
         Product existProduct = productService.getProduct(productId);
+
+        String productNameParam = req.getParameter("productName");
+        String descriptionParam = req.getParameter("description");
+        String priceParam = req.getParameter("price");
+        String thumbnailParam = req.getParameter("thumbnail");
+        String stockParam = req.getParameter("stock");
+        String vendorParam = req.getParameter("vendor");
+
+        if (Objects.isNull(productNameParam) || productNameParam.isBlank()) {
+            throw new ProductInvalidException("productName cannot be null or blank");
+        }
+        if(Objects.isNull(descriptionParam) || descriptionParam.isBlank()) {
+            throw new ProductInvalidException("description cannot be null or blank");
+        }
+        if (Objects.isNull(priceParam) || priceParam.isBlank()) {
+            throw new ProductInvalidException("price cannot be null or blank");
+        }
+        if (Objects.isNull(stockParam) || stockParam.isBlank()) {
+            throw new ProductInvalidException("stock cannot be null or blank");
+        }
+        if (Objects.isNull(vendorParam) || vendorParam.isBlank()) {
+            throw new ProductInvalidException("vendor cannot be null or blank");
+        }
 
         Product product;
         try {
             product = new Product(
                     productId,
-                    req.getParameter("productName"),
-                    req.getParameter("description"),
-                    Integer.parseInt(req.getParameter("price")),
-                    req.getParameter("thumbnail"),
-                    Integer.parseInt(req.getParameter("stock")),
+                    productNameParam,
+                    descriptionParam,
+                    Integer.parseInt(priceParam),
+                    thumbnailParam,
+                    Integer.parseInt(stockParam),
                     existProduct.createdAt(),
-                    req.getParameter("vendor")
+                    vendorParam
             );
         } catch (NumberFormatException e) {
             log.error("error while formating product instance");
             throw new ProductInvalidException("invalid number format");
         }
 
-
-        String[] categoryIdsArray = req.getParameterValues("categoryIds"); // todo jsp에서 categoryIds 만 보내기
+        String[] categoryIdsArray = req.getParameterValues("categoryIds");
         List<Integer> categoryIds = Objects.isNull(categoryIdsArray) ? List.of() : Arrays.stream(categoryIdsArray).map(Integer::parseInt).toList();
 
         String[] imageUrlArray = req.getParameterValues("imageUrls");
         List<String> imageUrls = Objects.isNull(imageUrlArray) ? List.of() : Arrays.asList(imageUrlArray);
+
+        if (categoryIds.size() > 3) {
+            throw new CategoryInvalidException("하나의 상품은 최대 3개의 카테고리에 속할 수 있습니다!");
+        }
 
         try {
             productService.updateProduct(product, categoryIds, imageUrls);
@@ -195,6 +271,10 @@ public class AdminProductController {
             throw new ProductInvalidException("invalid number format");
         }
 
+        if (productId <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
+        }
+
         productService.updateProductStock(productId, quantity);
 
         return "redirect:/admin/product";
@@ -203,12 +283,21 @@ public class AdminProductController {
     @PostMapping("/delete")
     public String delete(HttpServletRequest req) {
 
+        String productIdParam = req.getParameter("productId");
+        if(Objects.isNull(productIdParam) || productIdParam.isBlank()) {
+            throw new ProductInvalidException("productId cannot be null or blank");
+        }
+
         int productId;
         try {
-            productId = Integer.parseInt(req.getParameter("productId"));
+            productId = Integer.parseInt(productIdParam);
         } catch (NumberFormatException e) {
             log.error("error while formating productId");
             throw new ProductInvalidException("invalid number format");
+        }
+
+        if (productId <= 0) {
+            throw new ProductInvalidException("productId cannot be negative or zero");
         }
 
         productService.deleteProduct(productId);

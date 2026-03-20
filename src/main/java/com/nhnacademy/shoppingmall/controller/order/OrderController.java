@@ -5,10 +5,16 @@ import com.nhnacademy.shoppingmall.cart.service.CartService;
 import com.nhnacademy.shoppingmall.order.domain.Order;
 import com.nhnacademy.shoppingmall.order.domain.OrderItem;
 import com.nhnacademy.shoppingmall.order.exception.OrderInvalidException;
+import com.nhnacademy.shoppingmall.order.exception.OrderItemException;
+import com.nhnacademy.shoppingmall.order.exception.OrderItemInvalidException;
 import com.nhnacademy.shoppingmall.order.service.OrderService;
+import com.nhnacademy.shoppingmall.point.exception.InsufficientPointException;
+import com.nhnacademy.shoppingmall.product.domain.Product;
+import com.nhnacademy.shoppingmall.product.service.ProductService;
 import com.nhnacademy.shoppingmall.user.domain.SessionConst;
 import com.nhnacademy.shoppingmall.user.domain.User;
 import com.nhnacademy.shoppingmall.user.domain.UserSession;
+import com.nhnacademy.shoppingmall.user.exception.UserInvalidException;
 import com.nhnacademy.shoppingmall.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,8 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Slf4j
 @Controller
@@ -33,13 +38,13 @@ public class OrderController {
     private OrderService orderService;
 
     @Autowired
-    private CartService cartService;
+    private ProductService productService;
 
     @Autowired
-    UserService userService;
+    private UserService userService;
 
     @PostMapping
-    public String post(HttpServletRequest req, HttpServletResponse resp) {
+    public String post(HttpServletRequest req) {
 
         // JSP 에서 가져옴
         String deliveryAddressParam = req.getParameter("deliveryAddress");
@@ -51,55 +56,44 @@ public class OrderController {
         HttpSession session = req.getSession(false);
         UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
 
-        User user = userService.getUser(userSession.getUserId());
-
-        // 장바구니 아이템 조회
-        CartResponse cartResponse = cartService.getCartItems(userSession.getUserId());
-
-        // 검증 (비어있으면 -> 예외(안에 뭐가 있어야 주문을 할 거 아닌가))
-        if (cartResponse.getItems().isEmpty()) {
-            throw new OrderInvalidException("cart is empty");
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
         }
 
-        // CartItem -> OrderItem 으로 변환
-        List<OrderItem> orderItems = cartResponse.getItems().stream()
-                .map(cartItem -> new OrderItem(
-                        cartItem.getProductId(),
-                        0,
-                        cartItem.getQuantity(),
-                        cartItem.getPrice()
-                )).toList();
+        // 비즈니스 로직 OrderService의 placeOrder 메서드로 분리함!
+        try {
+            int orderId = this.orderService.placeOrder(userId, deliveryAddressParam);
 
-        if (user.getUserPoint() < cartResponse.getGrandTotal()) {
+            refreshSession(req, userId);
+
+            log.debug("User {} ordered successfully - orderId = {}", userId, orderId);
+
+            return "redirect:/order/order_detail?orderId=%s".formatted(orderId);
+
+        } catch (InsufficientPointException e) {
             return "redirect:/cart?error=insufficientPoint";
+        } catch (OrderItemException e) {
+            return "redirect:/cart?error=outOfStock";
+        } catch (OrderInvalidException e) {
+            return "redirect:/cart?error=orderFailed";
         }
-
-        // 주문 세이브 서비스 호출
-        int orderId = orderService.saveOrder(userSession.getUserId(), deliveryAddressParam, orderItems);
-
-        // 주문 성공 후 장바구니 비우기
-        cartService.clearCart(userSession.getUserId());
-
-        User updatedUser = userService.getUser(userSession.getUserId());
-        UserSession updatedUserSession = UserSession.builder()
-                .userId(updatedUser.getUserId())
-                .userName(updatedUser.getUserName())
-                .userAuth(updatedUser.getUserAuth())
-                .userPoint(updatedUser.getUserPoint())
-                .build();
-        session.setAttribute(SessionConst.LOGIN_USER, updatedUserSession);
-
-        log.debug("User {} ordered successfully - orderId = {}", userSession.getUserId(), orderId);
-
-        return "redirect:/order/order_detail?orderId=%s".formatted(orderId);
     }
 
     @GetMapping("/order_detail")
     public String detailGet(HttpServletRequest req) {
 
+        HttpSession session = req.getSession(false);
+        UserSession userSession = (UserSession) session.getAttribute(SessionConst.LOGIN_USER);
+
+        String userId = userSession.getUserId();
+        if (Objects.isNull(userId) || userId.isBlank()) {
+            throw new UserInvalidException("userId cannot be null or blank");
+        }
+
         String orderIdParam = req.getParameter("orderId");
 
-        if(Objects.isNull(orderIdParam) || orderIdParam.isBlank()) {
+        if (Objects.isNull(orderIdParam) || orderIdParam.isBlank()) {
             throw new OrderInvalidException("orderIdParam is null OR blank");
         }
 
@@ -111,12 +105,26 @@ public class OrderController {
             throw new OrderInvalidException("Error is occurred by invalid number format");
         }
 
-        Order order = orderService.getOrder(orderId); // order 먼저 조회, 없으면 OrderNotFoundException 발생
-        List<OrderItem> orderItems = orderService.getOrderItems(orderId);
+        Order order = orderService.getOrder(orderId, userId); // order 먼저 조회, 없으면 OrderNotFoundException 발생
+        List<OrderItem> orderItems = orderService.getOrderItems(orderId, userId);
 
+        Map<Integer, String> productNameMap = this.productService.getProductNameMap(orderItems);
+
+        req.setAttribute("productNameMap", productNameMap);
         req.setAttribute("orderItems", orderItems);
         req.setAttribute("order", order);
 
         return "shop/order/order_detail";
+    }
+
+    private void refreshSession(HttpServletRequest req, String userId) {
+        User updatedUser = userService.getUser(userId);
+        UserSession updatedUserSession = UserSession.builder()
+                .userId(updatedUser.getUserId())
+                .userName(updatedUser.getUserName())
+                .userAuth(updatedUser.getUserAuth())
+                .userPoint(updatedUser.getUserPoint())
+                .build();
+        req.getSession().setAttribute(SessionConst.LOGIN_USER, updatedUserSession);
     }
 }

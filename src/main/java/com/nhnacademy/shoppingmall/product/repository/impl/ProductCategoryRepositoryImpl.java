@@ -10,8 +10,8 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Repository
@@ -94,4 +94,55 @@ public class ProductCategoryRepositoryImpl implements ProductCategoryRepository 
             DataSourceUtils.releaseConnection(connection, dataSource);
         }
     }
+
+    // TODO: AI 보고 짠 코드임 이해 잘 안 됨 다시 봐야 함
+    @Override
+    public Map<Integer, List<Category>> findCategoriesByProductIds(List<Integer> productIds) {
+
+        if(productIds.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        Connection connection = DataSourceUtils.getConnection(dataSource);
+
+        String placeholders = productIds.stream()
+                .map(id -> "?")
+                .collect(Collectors.joining(", "));
+
+//        String.join(",", Collections.nCopies(productIds.size(), "?"));
+
+        String sql = """
+                select pc.product_id, c.category_id, c.name
+                from categories c
+                join product_categories pc on c.category_id = pc.category_id
+                where pc.product_id IN (%s) AND c.is_deleted = 0
+                """.formatted(placeholders);
+
+        Map<Integer, List<Category>> productIdCategoriesMap = new HashMap<>();
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            for (int i = 0; i < productIds.size(); i++) {
+                ps.setInt(i + 1, productIds.get(i));
+            }
+
+            try(ResultSet rs = ps.executeQuery()) {
+                while(rs.next()) {
+                    int productId = rs.getInt("product_id");
+
+                    Category category = new Category(rs.getInt("category_id"), rs.getString("name"));
+
+                    productIdCategoriesMap.computeIfAbsent(productId, k -> new ArrayList<>()).add(category);
+                }
+            }
+
+        } catch (SQLException e) {
+            log.error(SQL_LOG_FORMAT, sql, e.getMessage());
+            throw new ProductCategoryTableException("Error is occurred by findCategoryIdByProductId : {}", e);
+        } finally {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        }
+        return productIdCategoriesMap;
+    }
+
 }

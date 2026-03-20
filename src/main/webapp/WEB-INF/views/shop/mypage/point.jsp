@@ -29,7 +29,7 @@
                 <tbody>
                 <c:forEach var="history" items="${pointHistoryPage.content}">
                     <tr>
-                        <td>${history.createdAt}</td>
+                        <td>${history.createdAt.toString().substring(0, 19).replace('T', ' ')}</td>
                         <td>${history.description}</td>
                         <td class="${history.point > 0 ? 'text-success' : 'text-danger'}">
                             <fmt:formatNumber value="${history.point}" pattern="#,###"/>P

@@ -131,13 +131,17 @@ public class CartItemRepositoryImpl implements CartItemRepository {
 
     // 특정 상품 수량 변경하기
     @Override
-    public int updateQuantity(int cartItemId, int quantity) {
+    public int updateQuantity(String userId, int cartItemId, int quantity) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "update cart_items set quantity = ? where cart_item_id = ?";
+        String sql = "update cart_items ci " +
+                "join carts c on ci.cart_id = c.cart_id " +
+                "set ci.quantity = ? " +
+                "where ci.cart_item_id = ? AND c.user_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, quantity);
             ps.setInt(2, cartItemId);
+            ps.setString(3, userId);
 
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -150,12 +154,16 @@ public class CartItemRepositoryImpl implements CartItemRepository {
 
     // 특정 상품 삭제
     @Override
-    public int delete(int cartItemId) {
+    public int delete(String userId, int cartItemId) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "delete from cart_items where cart_item_id = ?";
+        String sql = "delete ci from cart_items ci " +
+                "join carts c on ci.cart_id = c.cart_id " +
+                "where ci.cart_item_id = ? and c.user_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, cartItemId);
+            ps.setString(2, userId);
+
             return ps.executeUpdate();
 
         } catch (SQLException e) {
@@ -168,12 +176,14 @@ public class CartItemRepositoryImpl implements CartItemRepository {
 
     // 장바구니 비우기
     @Override
-    public int deleteAllByCartId(int cartId) {
+    public int deleteAllByCartId(String userId) {
         Connection connection = DataSourceUtils.getConnection(dataSource);
-        String sql = "delete from cart_items where cart_id = ?";
+        String sql = "delete ci from cart_items ci " +
+                "join carts c on ci.cart_id = c.cart_id " +
+                "where c.user_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, cartId);
+            ps.setString(1, userId);
 
             return ps.executeUpdate();
         } catch (SQLException e) {

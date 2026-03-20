@@ -32,6 +32,7 @@ public class AdminCategoryController  {
 
     @PostMapping("/add")
     public String save(HttpServletRequest req) {
+
         String name = req.getParameter("name");
         if(Objects.isNull(name) || name.isBlank()) {
             throw new CategoryInvalidException("categoryName cannot be null or blank");
@@ -44,14 +45,19 @@ public class AdminCategoryController  {
     @PostMapping("/delete")
     public String delete(HttpServletRequest req) {
 
-        int categoryIdParam;
+        String categoryIdParam = req.getParameter("categoryId");
+
+        int categoryId;
         try {
-            categoryIdParam = Integer.parseInt(req.getParameter("categoryId"));
+            categoryId = Integer.parseInt(categoryIdParam);
         } catch (NumberFormatException e) {
             throw new CategoryInvalidException("Formating categoryId to int errored");
         }
+        if (categoryId <= 0) {
+            throw new CategoryInvalidException("categoryId cannot be negative or zero");
+        }
 
-        productService.deleteCategory(categoryIdParam);
+        productService.deleteCategory(categoryId);
 
         return "redirect:/admin/category";
     }
