@@ -47,7 +47,7 @@ public class UserServiceImpl implements UserService {
         if (Objects.isNull(userPassword) || userPassword.isBlank()) {
 
             if (Objects.isNull(userId) || userId.isBlank()) {
-                throw new IllegalArgumentException("userId cannot be null or blank");
+                throw new UserInvalidException("userId cannot be null or blank");
             }
             if (Objects.isNull(userName) || userName.isBlank()) {
                 throw new UserInvalidException("userName cannot be null or blank");

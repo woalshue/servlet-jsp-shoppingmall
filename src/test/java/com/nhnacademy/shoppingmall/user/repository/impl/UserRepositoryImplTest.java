@@ -49,7 +49,9 @@ class UserRepositoryImplTest {
     @Test
     @DisplayName("findByUserIdAndUserPassword")
     void findByUserIdAndUserPasswordTest() {
+
         Optional<User> found = userRepository.findByUserIdAndUserPassword("testUser111", "password");
+
         assertTrue(found.isPresent());
         assertEquals("테스트유저", found.get().getUserName());
     }
@@ -57,7 +59,9 @@ class UserRepositoryImplTest {
     @Test
     @DisplayName("findById")
     void findByIdTest() {
+
         Optional<User> found = userRepository.findById("testUser111");
+
         assertTrue(found.isPresent());
         assertEquals("테스트유저", found.get().getUserName());
     }
@@ -77,6 +81,7 @@ class UserRepositoryImplTest {
                 false
         );
         userRepository.save(userForTest);
+
         Optional<User> found = userRepository.findById("testUser10");
         assertTrue(found.isPresent());
         assertEquals("테스트유저", found.get().getUserName());
@@ -87,6 +92,7 @@ class UserRepositoryImplTest {
     @DisplayName("deleteByUserId")
     void deleteByUserIdTest() {
         int result = userRepository.deleteByUserId("testUser111");
+
         assertEquals(1, result);
     }
 
@@ -105,6 +111,7 @@ class UserRepositoryImplTest {
                 false
         );
         int result = userRepository.update(userForTest);
+
         assertEquals(1, result);
         Optional<User> found = userRepository.findById("testUser111");
         assertEquals("테스트유저1", found.get().getUserName());
@@ -120,7 +127,6 @@ class UserRepositoryImplTest {
 
         userRepository.updateUser(userId, userName, userPassword);
 
-        // 여기도 "testUser111" 로 조회
         Optional<User> found = userRepository.findById("testUser111");
         assertEquals("testUserName", found.get().getUserName());
         assertEquals("1111", found.get().getUserPassword());

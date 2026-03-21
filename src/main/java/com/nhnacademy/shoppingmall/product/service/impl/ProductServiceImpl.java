@@ -189,7 +189,7 @@ public class ProductServiceImpl implements ProductService {
     public List<Category> getCategories() {
         return categoryRepository.getCategories();
     }
-
+// ---
     @Override
     @Transactional
     public int deleteCategory(int categoryId) {
@@ -237,5 +237,4 @@ public class ProductServiceImpl implements ProductService {
         }
         return productNameMap;
     }
-
 }
