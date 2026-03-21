@@ -47,7 +47,7 @@ public class OrderServiceImpl implements OrderService {
     private ProductRepository productRepository;
 
     @Autowired
-    private CartService cartService; // 추가된..
+    private CartService cartService;
 
     @Override
     @Transactional
