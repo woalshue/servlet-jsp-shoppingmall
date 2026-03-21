@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ContextConfiguration(classes = {RootConfig.class})
 @TestMethodOrder(value = MethodOrderer.OrderAnnotation.class)
 @Transactional // 각 테스트 후 자동 롤백
-public class CartRepositoryImplTest {
+class CartRepositoryImplTest {
 
     @Autowired
     private DataSource dataSource;
