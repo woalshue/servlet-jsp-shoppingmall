@@ -9,7 +9,7 @@
 - **Database:** MySQL 8.x
 - **Persistence:** **Pure JDBC** with `DataSourceUtils` (No ORM)
 - **View Engine:** JSP 3.0 & JSTL 3.0
-- **Security:** jBCrypt (Password Hashing), Servlet Filter (Auth & Admin)
+- **Security:** Servlet Filter (Auth & Admin)
 - **Logging:** SLF4J with Logback
 - **Build Tool:** Apache Maven
 
