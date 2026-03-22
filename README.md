@@ -1,6 +1,6 @@
 # 🛒 Java Servlet/JSP Shopping Mall (Spring MVC Based)
 
-본 프로젝트는 **Spring MVC** 프레임워크와 **Pure JDBC**를 결합하여 구현한 쇼핑몰 웹 애플리케이션입니다. Servlet/JSP의 기본 원리를 유지하면서도 Spring의 DI(Dependency Injection)와 트랜잭션 관리 기능을 활용하여 유지보수성을 극대화한 구조를 가지고 있습니다.
+본 프로젝트는 **Spring MVC** 프레임워크와 **Pure JDBC**를 결합하여 구현한 쇼핑몰 웹 애플리케이션입니다. Servlet/JSP의 기본 원리를 유지하면서도 Spring의 DI(Dependency Injection)와 트랜잭션 관리 기능을 활용하였습니다.
 
 ## 🛠 핵심 기술 스택 (Core Tech Stack)
 
